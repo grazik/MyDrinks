@@ -1,8 +1,4 @@
-import { ReactNode } from "react";
-import {
-  AlcoholFreeKind,
-  AlcoholFreeTag,
-} from "@/src/components/molecules/AlcoholFreeTag/AlcoholFreeTag";
+import { OrderKindTag } from "@/src/components/molecules/OrderKindTag/OrderKindTag";
 import { OrderWithDrinkWithIngredients } from "@/src/types/order.types";
 import { getOrderKind, OrderKind } from "@/src/utils/orders/orders";
 import {
@@ -15,28 +11,21 @@ type OrderMarkersProps = {
   order: Pick<OrderWithDrinkWithIngredients, "isVirgin" | "drink">;
 };
 
-type OrderDrink = OrderMarkersProps["order"]["drink"];
+export const OrderMarkers = ({ order }: OrderMarkersProps) => {
+  const kind = getOrderKind(order);
 
-const VirginMarkers = ({ drink }: { drink: OrderDrink }) => (
-  <>
-    <AlcoholFreeTag kind={AlcoholFreeKind.VIRGIN} />
-    <p className="order-card__omitted">
-      Without{" "}
-      {formatIngredientNames(
-        getAlcoholicIngredientNames(drink),
-        IngredientListStyle.LABEL,
+  return (
+    <>
+      <OrderKindTag kind={kind} />
+      {kind === OrderKind.VIRGIN && (
+        <p className="order-card__omitted">
+          Without{" "}
+          {formatIngredientNames(
+            getAlcoholicIngredientNames(order.drink),
+            IngredientListStyle.LABEL,
+          )}
+        </p>
       )}
-    </p>
-  </>
-);
-
-const MARKERS: Record<OrderKind, (drink: OrderDrink) => ReactNode> = {
-  [OrderKind.REGULAR]: () => null,
-  [OrderKind.VIRGIN]: (drink) => <VirginMarkers drink={drink} />,
-  [OrderKind.MOCKTAIL]: () => (
-    <AlcoholFreeTag kind={AlcoholFreeKind.MOCKTAIL} />
-  ),
+    </>
+  );
 };
-
-export const OrderMarkers = ({ order }: OrderMarkersProps) =>
-  MARKERS[getOrderKind(order)](order.drink);
