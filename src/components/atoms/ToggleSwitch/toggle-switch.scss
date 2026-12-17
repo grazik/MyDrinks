@@ -52,7 +52,9 @@
     display: flex;
     width: var(--track-width);
     padding: var(--track-padding);
-    border-radius: calc(var(--knob-size) / 2 + var(--track-padding));
+    // Oversized on purpose: the browser scales it down to half the height,
+    // which draws a pill at any size. 50% would draw an oval.
+    border-radius: 999px;
     background-color: color-mix(in srgb, var(--color-text-light) 20%, transparent);
     transition: background-color .2s ease;
   }
