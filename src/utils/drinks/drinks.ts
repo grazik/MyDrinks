@@ -19,8 +19,8 @@ export const isMocktail = ({ ingredients }: DrinkWithAlcoholFlags) =>
   ingredients.length > 0 &&
   ingredients.every(({ ingredient }) => !ingredient.isAlcoholic);
 
-// Stricter than `!isMocktail`: a drink with no ingredient rows has nothing to
-// leave out, so it gets no virgin option either.
+// Not `!isMocktail(drink)`: that is also true for a drink with no ingredient
+// rows, which has nothing to leave out.
 export const isVirginAvailable = ({
   isVirginAllowed,
   ingredients,

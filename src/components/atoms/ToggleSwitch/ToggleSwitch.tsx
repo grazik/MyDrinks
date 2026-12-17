@@ -1,10 +1,11 @@
 "use client";
 
+import { ReactNode } from "react";
 import "./toggle-switch.scss";
 
 type ToggleSwitchProps = {
   label: string;
-  hint?: string;
+  hint?: ReactNode;
   isChecked: boolean;
   isDisabled?: boolean;
   onChange: (isChecked: boolean) => void;

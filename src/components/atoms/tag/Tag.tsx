@@ -1,9 +1,9 @@
-import React, { CSSProperties } from "react";
+import React, { CSSProperties, ReactNode } from "react";
 import "./tag.scss";
 import { valuesToCssVariables } from "@/src/utils/valuesToCssVariables";
 
 interface TagProps {
-  title: string;
+  title: ReactNode;
   bgColor?: string;
   color?: string;
   borderRadius?: number;

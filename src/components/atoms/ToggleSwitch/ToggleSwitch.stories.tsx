@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs";
 import { fn } from "storybook/test";
 import { ToggleSwitch } from "./ToggleSwitch";
+import { Separator } from "@/src/components/atoms/Separator/Separator";
 
 const meta: Meta<typeof ToggleSwitch> = {
   title: "Atoms/ToggleSwitch",
@@ -8,7 +9,13 @@ const meta: Meta<typeof ToggleSwitch> = {
   tags: ["autodocs"],
   args: {
     label: "Make it virgin",
-    hint: "Without tequila & triple sec · 0% alcohol",
+    hint: (
+      <>
+        Without tequila &amp; triple sec
+        <Separator />
+        0% alcohol
+      </>
+    ),
     onChange: fn(),
   },
 };

@@ -24,7 +24,9 @@ export const VirginNote = ({
 
   return (
     <p className="ingredients-section__virgin-note">
-      <strong>Virgin version:</strong>{" "}
+      <span className="ingredients-section__virgin-note-label">
+        Virgin version:
+      </span>{" "}
       {formatIngredientNames(
         omittedIngredientNames,
         IngredientListStyle.SENTENCE,

@@ -6,11 +6,13 @@ import { IngredientsSection } from "@/src/components/organisms/IngredientsSectio
 import { RecipeSection } from "@/src/components/organisms/RecipeSection/RecipeSection";
 import { ContentBand } from "@/src/components/atoms/ContentBand/ContentBand";
 import { BackButton } from "@/src/components/atoms/BackButton/BackButton";
-import { Tag } from "@/src/components/atoms/tag/Tag";
+import {
+  AlcoholFreeKind,
+  AlcoholFreeTag,
+} from "@/src/components/molecules/AlcoholFreeTag/AlcoholFreeTag";
 import { VirginOrderProvider } from "@/src/contexts/VirginOrderContext/VirginOrderProvider";
 import { getIngredientsByDrinkId } from "@/db/getDrinkIngredients";
 import { isMocktail } from "@/src/utils/drinks/drinks";
-import tokens from "@/src/styles/tokens.module.scss";
 
 import "./pdp.scss";
 import { PdpQuickOrderControls } from "./PdpQuickOrderControls";
@@ -51,10 +53,9 @@ export default async function PDP({ params }: DrinkPageProps) {
         <div className="pdp__title">
           <h1 className={"main-heading"}>{drink.name}</h1>
           {isMocktail({ ingredients }) && (
-            <Tag
-              title="Mocktail · alcohol-free"
-              bgColor={tokens.colorIceAqua}
-              variant="subtle"
+            <AlcoholFreeTag
+              kind={AlcoholFreeKind.MOCKTAIL}
+              detail="alcohol-free"
             />
           )}
         </div>

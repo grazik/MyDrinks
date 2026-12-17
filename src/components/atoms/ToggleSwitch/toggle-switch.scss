@@ -52,7 +52,7 @@
     display: flex;
     width: var(--track-width);
     padding: var(--track-padding);
-    border-radius: 999px;
+    border-radius: calc(var(--knob-size) / 2 + var(--track-padding));
     background-color: color-mix(in srgb, var(--color-text-light) 20%, transparent);
     transition: background-color .2s ease;
   }

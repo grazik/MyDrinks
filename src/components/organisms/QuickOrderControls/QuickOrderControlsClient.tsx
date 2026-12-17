@@ -6,6 +6,7 @@ import { Spinner } from "@/src/components/atoms/Spinner/Spinner";
 import { QuantityStepper } from "@/src/components/atoms/QuantityStepper/QuantityStepper";
 import { Toast } from "@/src/components/atoms/Toast/Toast";
 import { ToggleSwitch } from "@/src/components/atoms/ToggleSwitch/ToggleSwitch";
+import { Separator } from "@/src/components/atoms/Separator/Separator";
 import { useToast } from "@/src/hooks/useToast";
 import { virginOrderContext } from "@/src/contexts/VirginOrderContext/virginOrderContext";
 import {
@@ -76,7 +77,17 @@ export const QuickOrderControlsClient = ({
         {isVirginAvailable && (
           <ToggleSwitch
             label="Make it virgin"
-            hint={`Without ${formatIngredientNames(omittedIngredientNames, IngredientListStyle.LABEL)} · 0% alcohol`}
+            hint={
+              <>
+                Without{" "}
+                {formatIngredientNames(
+                  omittedIngredientNames,
+                  IngredientListStyle.LABEL,
+                )}
+                <Separator />
+                0% alcohol
+              </>
+            }
             isChecked={isVirgin}
             isDisabled={isPending}
             onChange={setIsVirgin}

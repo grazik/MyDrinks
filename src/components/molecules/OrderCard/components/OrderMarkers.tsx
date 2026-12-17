@@ -1,6 +1,8 @@
 import { ReactNode } from "react";
-import { Tag } from "@/src/components/atoms/tag/Tag";
-import tokens from "@/src/styles/tokens.module.scss";
+import {
+  AlcoholFreeKind,
+  AlcoholFreeTag,
+} from "@/src/components/molecules/AlcoholFreeTag/AlcoholFreeTag";
 import { OrderWithDrinkWithIngredients } from "@/src/types/order.types";
 import { getOrderKind, OrderKind } from "@/src/utils/orders/orders";
 import {
@@ -17,11 +19,7 @@ type OrderDrink = OrderMarkersProps["order"]["drink"];
 
 const VirginMarkers = ({ drink }: { drink: OrderDrink }) => (
   <>
-    <Tag
-      title="Virgin"
-      bgColor={tokens.colorIceAqua}
-      color={tokens.colorBackground}
-    />
+    <AlcoholFreeTag kind={AlcoholFreeKind.VIRGIN} />
     <p className="order-card__omitted">
       Without{" "}
       {formatIngredientNames(
@@ -36,7 +34,7 @@ const MARKERS: Record<OrderKind, (drink: OrderDrink) => ReactNode> = {
   [OrderKind.REGULAR]: () => null,
   [OrderKind.VIRGIN]: (drink) => <VirginMarkers drink={drink} />,
   [OrderKind.MOCKTAIL]: () => (
-    <Tag title="Mocktail" bgColor={tokens.colorIceAqua} variant="subtle" />
+    <AlcoholFreeTag kind={AlcoholFreeKind.MOCKTAIL} />
   ),
 };
 

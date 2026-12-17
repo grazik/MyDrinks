@@ -50,9 +50,9 @@
     color: var(--color-text-light);
     font-size: 1rem;
     line-height: 1.5;
+  }
 
-    strong {
-      font-weight: 700;
-    }
+  &__virgin-note-label {
+    font-weight: 700;
   }
 }
