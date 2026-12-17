@@ -24,13 +24,34 @@
     gap: 32px;
   }
 
-  &__ingredients {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+  &__section {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 1.5rem;
+  }
+
+  &__virgin-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background-color: var(--color-ice-aqua);
+    color: var(--color-background);
+    font-size: .875rem;
+    line-height: 1.4;
+  }
+
+  &__virgin-banner-title {
+    font-size: .8125rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  &__virgin-banner-text {
+    font-size: 1rem;
+    font-weight: 700;
   }
 
   &__recipe {

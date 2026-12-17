@@ -3,12 +3,7 @@ import "./recipe-panel.scss";
 
 import { useBreakpoint } from "@/src/hooks/useBreakpoint";
 import { Drawer } from "@/src/components/molecules/Drawer/Drawer";
-import {
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { selectedOrderContext } from "@/src/contexts/SelectedOrderContext/selectedOrderContext";
 import { OrderWithDrinkWithIngredientsAndUser } from "@/src/types/order.types";
 import { H2SectionHeading } from "@/src/components/atoms/SectionHeading/SectionHeading";
@@ -16,8 +11,9 @@ import { markdownToHtml } from "@/src/utils/markdown";
 import Image from "next/image";
 import { toSortedRecipeLines } from "@/src/utils/ingredients/ingredients";
 import { NoOrderSelectedStatusScreen } from "@/src/components/organisms/DashboardStatusScreen/DashboardStatusScreens";
-
-type Drink = OrderWithDrinkWithIngredientsAndUser["drink"];
+import { IngredientList } from "@/src/components/molecules/IngredientList/IngredientList";
+import { getOrderKind, OrderKind } from "@/src/utils/orders/orders";
+import { VirginBanner } from "./components/VirginBanner";
 
 const DRAWER_CONFIG = {
   mobile: "bottom",
@@ -29,7 +25,13 @@ const heroImageStyle = {
   objectPosition: "center",
 } as const;
 
-const RecipePanelContent = ({ drink }: { drink: Drink }) => {
+type RecipePanelContentProps = {
+  order: OrderWithDrinkWithIngredientsAndUser;
+};
+
+const RecipePanelContent = ({ order }: RecipePanelContentProps) => {
+  const { drink } = order;
+  const isVirgin = getOrderKind(order) === OrderKind.VIRGIN;
   const [recipeHtml, setRecipeHtml] = useState("");
 
   useEffect(() => {
@@ -61,22 +63,15 @@ const RecipePanelContent = ({ drink }: { drink: Drink }) => {
       )}
       <div className="recipe-panel__body">
         <h2 className="main-heading">{drink.name}</h2>
-        <section>
+        {isVirgin && <VirginBanner drink={drink} />}
+        <section className="recipe-panel__section">
           <H2SectionHeading>Ingredients</H2SectionHeading>
-          <ul className="recipe-panel__ingredients">
-            {toSortedRecipeLines(drink.ingredients).map(
-              ({ id, amount, unit, name }) => (
-                <li key={id} className="body-text">
-                  <strong>
-                    {amount} {unit}
-                  </strong>{" "}
-                  – {name}
-                </li>
-              ),
-            )}
-          </ul>
+          <IngredientList
+            lines={toSortedRecipeLines(drink.ingredients)}
+            isVirgin={isVirgin}
+          />
         </section>
-        <section>
+        <section className="recipe-panel__section">
           <H2SectionHeading>Instructions</H2SectionHeading>
           <div
             className="body-text recipe-panel__recipe"
@@ -112,7 +107,7 @@ export const RecipePanel = () => {
     return (
       <aside className="recipe-panel">
         {selectedOrder ? (
-          <RecipePanelContent drink={selectedOrder.drink} />
+          <RecipePanelContent order={selectedOrder} />
         ) : (
           <EmptyState />
         )}
@@ -129,7 +124,7 @@ export const RecipePanel = () => {
       }}
       label={""}
     >
-      {selectedOrder && <RecipePanelContent drink={selectedOrder.drink} />}
+      {selectedOrder && <RecipePanelContent order={selectedOrder} />}
     </Drawer>
   );
 };
