@@ -7,7 +7,7 @@ import {
 } from "@/src/components/atoms/SectionHeading/SectionHeading";
 import { toSortedRecipeLines } from "@/src/utils/ingredients/ingredients";
 import { getAlcoholicIngredientNames } from "@/src/utils/drinks/drinks";
-import { IngredientList } from "./components/IngredientList";
+import { VirginToggleIngredientList } from "./components/VirginToggleIngredientList";
 import { VirginNote } from "./components/VirginNote";
 
 type IngredientsSectionProps = {
@@ -24,7 +24,7 @@ export const IngredientsSection = async ({
   return (
     <section className="ingredients-section">
       <Heading>Ingredients</Heading>
-      <IngredientList lines={toSortedRecipeLines(ingredients)} />
+      <VirginToggleIngredientList lines={toSortedRecipeLines(ingredients)} />
       <VirginNote
         omittedIngredientNames={getAlcoholicIngredientNames({ ingredients })}
         virginNote={drink.virginNote}
