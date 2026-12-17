@@ -41,19 +41,23 @@ export type RecipeLine = {
 
 const MILLILITRES = "ml";
 
-const recipeGroupRank = ({ type, unit }: RecipeLine) =>
-  (type === IngredientType.spirit ? 0 : 2) + (unit === MILLILITRES ? 0 : 1);
+const isSpirit = ({ type }: RecipeLine) => type === IngredientType.spirit;
+
+const isMillilitres = ({ unit }: RecipeLine) => unit === MILLILITRES;
+
+const trueFirst = (a: boolean, b: boolean) => Number(b) - Number(a);
 
 // Amounts are only comparable within ml; other units fall back to name order.
-const compareRecipeLines = (a: RecipeLine, b: RecipeLine) => {
-  const groupDiff = recipeGroupRank(a) - recipeGroupRank(b);
-  if (groupDiff !== 0) return groupDiff;
+const largerMillilitresFirst = (a: RecipeLine, b: RecipeLine) =>
+  isMillilitres(a) && isMillilitres(b) ? b.amount - a.amount : 0;
 
-  const bothMillilitres = a.unit === MILLILITRES && b.unit === MILLILITRES;
-  if (bothMillilitres && a.amount !== b.amount) return b.amount - a.amount;
-
-  return a.name.localeCompare(b.name);
-};
+// Alcoholic lines lead so the ones a virgin order skips sit together.
+const compareRecipeLines = (a: RecipeLine, b: RecipeLine) =>
+  trueFirst(a.isAlcoholic, b.isAlcoholic) ||
+  trueFirst(isSpirit(a), isSpirit(b)) ||
+  trueFirst(isMillilitres(a), isMillilitres(b)) ||
+  largerMillilitresFirst(a, b) ||
+  a.name.localeCompare(b.name);
 
 const toRecipeLine = ({
   id,
