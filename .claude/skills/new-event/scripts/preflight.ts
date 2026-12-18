@@ -1,6 +1,7 @@
 // Read-only. Usage (from the project root):
 //   npx tsx .claude/skills/new-event/scripts/preflight.ts --slug halloween-2026 "Drink One" "Drink Two"
 import { PrismaClient } from "@prisma/client";
+import { DrinkWithAlcoholFlags, isMocktail } from "@/src/utils/drinks/drinks";
 
 const REQUIRED_TRIGGERS: Record<string, string> = {
   event_status_notify: "prisma/sql/bar_status_trigger.sql",
@@ -11,9 +12,21 @@ const parseArgs = (argv: string[]) => {
   const slugIndex = argv.indexOf("--slug");
   const slug = slugIndex >= 0 ? argv[slugIndex + 1] : undefined;
   const drinkNames = argv.filter(
-    (arg, i) => arg !== "--slug" && i !== slugIndex + 1,
+    (_, i) => slugIndex < 0 || (i !== slugIndex && i !== slugIndex + 1),
   );
   return { slug, drinkNames };
+};
+
+const describeAlcohol = (
+  drink: DrinkWithAlcoholFlags & {
+    isVirginAllowed: boolean;
+    virginNote: string | null;
+  },
+) => {
+  if (isMocktail(drink)) return "mocktail";
+  if (!drink.isVirginAllowed) return "cocktail, no virgin version";
+  if (!drink.virginNote) return "cocktail, virgin version, no note";
+  return `cocktail, virgin version, note: "${drink.virginNote}"`;
 };
 
 const describeDatabase = (url: string | undefined) => {
@@ -65,25 +78,40 @@ async function main() {
     if (drinkNames.length > 0) {
       const existingDrinks = await prisma.drink.findMany({
         where: { name: { in: drinkNames } },
-        select: { name: true },
+        select: {
+          name: true,
+          isVirginAllowed: true,
+          virginNote: true,
+          ingredients: {
+            select: { ingredient: { select: { isAlcoholic: true } } },
+          },
+        },
       });
-      const existingNames = new Set(existingDrinks.map(({ name }) => name));
+      const existingByName = new Map(
+        existingDrinks.map((drink) => [drink.name, drink]),
+      );
       console.log("\nDrinks:");
       for (const name of drinkNames) {
+        const existing = existingByName.get(name);
         console.log(
-          `  ${existingNames.has(name) ? "⚠️  EXISTS (will be linked, not updated)" : "✅ new"}  ${name}`,
+          existing
+            ? `  ⚠️  EXISTS (will be linked, not updated)  ${name}  [${describeAlcohol(existing)}]`
+            : `  ✅ new  ${name}`,
         );
       }
     }
 
     const ingredients = await prisma.ingredient.findMany({
-      select: { name: true, type: true },
+      select: { name: true, type: true, isAlcoholic: true },
       orderBy: [{ type: "asc" }, { name: "asc" }],
     });
-    console.log(`\nExisting ingredients (${ingredients.length}), by type:`);
+    console.log(
+      `\nExisting ingredients (${ingredients.length}), by type, 🍸 = alcoholic:`,
+    );
     const byType = new Map<string, string[]>();
-    for (const { name, type } of ingredients) {
-      byType.set(type, [...(byType.get(type) ?? []), name]);
+    for (const { name, type, isAlcoholic } of ingredients) {
+      const label = isAlcoholic ? `${name} 🍸` : name;
+      byType.set(type, [...(byType.get(type) ?? []), label]);
     }
     for (const [type, names] of byType) {
       console.log(`  ${type}: ${names.join(", ")}`);
