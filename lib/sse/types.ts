@@ -11,7 +11,7 @@ export enum NotifyEvent {
   CREATE_ORDER = "create_order",
   UPDATE_ORDER = "update_order",
   // String values are the wire discriminant and MUST match the payload emitted
-  // by the DB trigger in prisma/sql/bar_status_trigger.sql.
+  // by the event_status_notify DB trigger (prisma/migrations/*_event_triggers).
   BAR_OPENED = "bar_opened",
   BAR_CLOSED = "bar_closed",
   RESYNC = "resync",

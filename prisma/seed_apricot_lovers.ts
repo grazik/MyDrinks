@@ -195,8 +195,8 @@ const createEvent = async (tx: Prisma.TransactionClient) => {
   });
 };
 
-// Completing the previous event relies on prisma/sql/resolve_orders_on_event_complete.sql
-// to close out its unfinished orders — apply that trigger before running this.
+// Completing the previous event relies on the event_complete_resolve_orders trigger
+// (prisma/migrations/*_event_triggers) to close out its unfinished orders.
 const activateEvent = async (tx: Prisma.TransactionClient, eventId: string) => {
   const previousEvents = await tx.event.findMany({
     where: { status: "ACTIVE", id: { not: eventId } },
