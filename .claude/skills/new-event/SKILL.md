@@ -5,7 +5,7 @@ description: Create a new themed MyDrinks event — a standalone Prisma seed scr
 
 # New event
 
-An event in MyDrinks is a standalone seed script, not app code. The reference is the most recent `prisma/seed_<event>.ts` (at the time of writing `prisma/seed_apricot_lovers.ts`). **Read it in full before writing anything.** The new script copies its structure and changes only the data. If a newer event seed exists, or the reference has diverged from what this skill describes, follow the file, with one exception: seeds written before mocktails don't set the alcohol fields, and the new one must (step 3).
+An event in MyDrinks is a standalone seed script, not app code. The reference is the most recent `prisma/seed_<event>.ts` (at the time of writing `prisma/seed_apricot_lovers.ts`). **Read it in full before writing anything.** The new script copies its structure and changes only the data. If a newer event seed exists, or the reference has diverged from what this skill describes, follow the file.
 
 ## 1. Gather the inputs
 
@@ -49,45 +49,9 @@ Copy the reference file and change only:
 
 - the `drinks` array, `EVENT_SLUG`, `EVENT_DATE`, the event `title` and `description`;
 - the `process.argv[1]?.endsWith("seed_<...>.ts")` guard, which **must** match the new filename, or running the file does nothing;
-- if the user chose not to activate: don't call `activateEvent` and keep `status: "UPCOMING"`;
-- if the reference lacks them, add the alcohol fields:
+- if the user chose not to activate: don't call `activateEvent` and keep `status: "UPCOMING"`.
 
-```ts
-type IngredientInput = {
-  name: string;
-  type: IngredientType;
-  isAlcoholic: boolean;
-  amount: number;
-  unit: string;
-};
-
-type DrinkInput = {
-  name: string;
-  recipe: string;
-  isVirginAllowed: boolean;
-  virginNote?: string;
-  ingredients: IngredientInput[];
-};
-
-// createEvent: the ingredient loop
-for (const { name, type, isAlcoholic } of drink.ingredients) {
-  if (ingredientIds.has(name)) continue;
-
-  const ingredient = await tx.ingredient.upsert({
-    where: { name },
-    // MUST stay empty: an existing ingredient's isAlcoholic may have been hand-reviewed, and a seed must never overwrite it.
-    update: {},
-    create: { name, type, isAlcoholic },
-  });
-  ingredientIds.set(name, ingredient.id);
-}
-
-// createEvent: next to name and recipe in tx.drink.create({ data })
-isVirginAllowed: drink.isVirginAllowed,
-virginNote: drink.virginNote,
-```
-
-Leave `sanitizeFilename`, its MUST-match comment, the upsert's MUST-stay-empty comment, the transaction `timeout` and the existing-event skip logic unchanged. Do not add the script to `prisma/seed.ts`; event seeds are run one at a time.
+Leave `sanitizeFilename`, its MUST-match comment, the upsert's empty `update: {}`, the transaction `timeout` and the existing-event skip logic unchanged. Do not add the script to `prisma/seed.ts`; event seeds are run one at a time.
 
 Data conventions (taken from the existing seeds; keep them consistent):
 

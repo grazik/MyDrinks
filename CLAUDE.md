@@ -124,6 +124,7 @@ cart or basket — users place immediate "Quick Orders" only.
 - Grouped by past events; cards are compact and read-only.
 - No real-time status bars, no "Re-order" button.
 - The entire card is clickable and navigates to the drink's PDP.
+- Cards keep the Virgin / Mocktail tags of active orders.
 
 ### Empty States (No Active Event)
 
@@ -132,7 +133,33 @@ When no event is active, the app functions as a recipe catalog only:
 - Show the same treatment on the `/orders` page.
 - Never show Quick Order UI in this state anywhere in the app.
 
-### Mocktails & Virgin Orders (not yet implemented)
+### Mocktails & Virgin Orders
 
-Spec: `docs/specs/mocktails-virgin-orders.md`. Read it before changing
-drinks, ingredients, ordering, `/orders` or the bartender dashboard.
+A wrong "alcohol-free" serves alcohol to someone who asked for none, so every
+rule here errs toward alcoholic.
+
+- **Alcoholic** means `Ingredient.isAlcoholic`, independent of `IngredientType`
+  (angostura is a `bitter`, triple sec a `syrup`; both are alcoholic). It
+  defaults to `true`. Set it to `false` only by hand review, never by a
+  heuristic. Code that creates ingredients sets it explicitly, and upserts keep
+  `update: {}` so a reviewed flag is never overwritten.
+- **Mocktail** is derived, never stored: a drink with at least one ingredient
+  and none alcoholic. A few dashes of bitters make it a cocktail.
+- **Virgin order** (`Order.isVirgin`): a cocktail with its alcoholic
+  ingredients left out. Allowed only when `Drink.isVirginAllowed` (the recipe
+  works without alcohol, whatever the menu) and the drink is not a mocktail.
+  `orderDrink` enforces this; never trust the client. `virginNote` tells the
+  bartender what to add instead, and guests see it too.
+- Ice Aqua `#5ED3F3` only labels what is in the glass: the Mocktail badge and
+  tag, the Virgin tag, "skip" flags and the bartender's virgin banner. Gold
+  stays the action colour ("Order Now" for every kind of order), and borders
+  keep meaning status or selection, so nothing gets an aqua border. Every
+  marker carries text.
+- A left-out ingredient line is struck through with a "skip" flag, everywhere.
+  Alcoholic lines sort first so those lines sit together. Recipe instructions
+  are never struck: names in the prose don't reliably match ingredient names.
+- The "Make it virgin" toggle is hidden, not disabled, when unavailable. It
+  covers the whole quantity and keeps its state after ordering: an accidental
+  alcoholic drink is worse than an accidental virgin one.
+- The "Mocktails" type filter means true mocktails only, not cocktails with a
+  virgin version.
