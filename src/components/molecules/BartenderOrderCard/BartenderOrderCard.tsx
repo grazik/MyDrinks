@@ -1,16 +1,26 @@
 import { ComponentType } from "react";
-import { OrderWithDrinkAndUser, Order } from "@/src/types/order.types";
+import {
+  Order,
+  OrderWithDrinkWithIngredientsAndUser,
+} from "@/src/types/order.types";
 import { QuantityBadge } from "@/src/components/molecules/BartenderOrderCard/components/QuantityBadge";
 import { ActiveCardActions } from "@/src/components/molecules/BartenderOrderCard/components/ActiveCardActions";
 import { TimeFromNow } from "@/src/components/atoms/TimeFromNow/TimeFromNow";
+import { OrderKindTag } from "@/src/components/molecules/OrderKindTag/OrderKindTag";
 import { OrderStatus } from "@prisma/client";
+import { getOrderKind, OrderKind } from "@/src/utils/orders/orders";
+import {
+  formatIngredientNames,
+  getAlcoholicIngredientNames,
+  IngredientListStyle,
+} from "@/src/utils/drinks/drinks";
 import CheckIcon from "public/icons/check.svg";
 import XCircleIcon from "public/icons/x-circle.svg";
 
 import "./bartender-order-card.scss";
 
 type BartenderOrderCardProps = {
-  order: OrderWithDrinkAndUser;
+  order: OrderWithDrinkWithIngredientsAndUser;
   onClick?: () => void;
   isSelected?: boolean;
 };
@@ -47,6 +57,8 @@ const ActiveCard = ({
   onClick,
   isSelected,
 }: BartenderOrderCardProps) => {
+  const kind = getOrderKind(order);
+
   return (
     <div
       className={`bartender-order-card ${isSelected ? "bartender-order-card--selected" : ""}`}
@@ -55,11 +67,23 @@ const ActiveCard = ({
     >
       <div className="bartender-order-card__header">
         <TimeFromNow date={order.updatedAt} />
-        <QuantityBadge quantity={order.quantity} />
+        <div className="bartender-order-card__tags">
+          <OrderKindTag kind={kind} />
+          <QuantityBadge quantity={order.quantity} />
+        </div>
       </div>
       <div className="bartender-order-card__body">
         <p className="body-text">{order.drink.name}</p>
         <p className="bartender-order-card__user">For: {order.user.name}</p>
+        {kind === OrderKind.VIRGIN && (
+          <p className="bartender-order-card__omitted">
+            Leave out:{" "}
+            {formatIngredientNames(
+              getAlcoholicIngredientNames(order.drink),
+              IngredientListStyle.LABEL,
+            )}
+          </p>
+        )}
       </div>
       <ActiveCardActions orderId={order.id} status={order.status} />
     </div>
@@ -113,10 +137,13 @@ const HistoryCard = ({
       onClick={onClick}
       style={viewTransitionStyle(order)}
     >
-      <p className={`bartender-order-card__status ${config.className}`}>
-        <Icon className="bartender-order-card__status-icon" />
-        {config.label} {time}
-      </p>
+      <div className="bartender-order-card__header">
+        <p className={`bartender-order-card__status ${config.className}`}>
+          <Icon className="bartender-order-card__status-icon" />
+          {config.label} {time}
+        </p>
+        <OrderKindTag kind={getOrderKind(order)} />
+      </div>
       <div className="bartender-order-card__body">
         <p
           className={`body-text${config.strikethrough ? " bartender-order-card__drink--cancelled" : ""}`}

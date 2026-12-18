@@ -19,6 +19,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__tags {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   &__user {
@@ -26,9 +33,20 @@
     color: var(--color-text-muted);
   }
 
+  &__omitted {
+    margin-top: 4px;
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-text-light);
+  }
+
+  // Pushed down so the buttons line up across a row when a virgin card's
+  // "Leave out" line makes it taller than its neighbours.
   &__actions {
     display: flex;
     gap: 8px;
+    margin-top: auto;
   }
 
   &__action--secondary {
