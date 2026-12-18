@@ -3,8 +3,8 @@
 import { PrismaClient } from "@prisma/client";
 
 const REQUIRED_TRIGGERS: Record<string, string> = {
-  event_status_notify: "prisma/sql/bar_status_trigger.sql",
-  event_complete_resolve_orders: "prisma/sql/resolve_orders_on_event_complete.sql",
+  event_status_notify: "prisma/migrations/20261218000000_event_triggers/migration.sql",
+  event_complete_resolve_orders: "prisma/migrations/20261218000000_event_triggers/migration.sql",
 };
 
 const parseArgs = (argv: string[]) => {
