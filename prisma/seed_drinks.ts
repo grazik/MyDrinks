@@ -15,7 +15,7 @@ async function main(prisma: PrismaClient) {
             ingredient: {
               connectOrCreate: {
                 where: { name: "whisky" },
-                create: { name: "whisky", type: "spirit" },
+                create: { name: "whisky", type: "spirit", isAlcoholic: true },
               },
             },
             amount: 60,
@@ -25,7 +25,11 @@ async function main(prisma: PrismaClient) {
             ingredient: {
               connectOrCreate: {
                 where: { name: "angostura" },
-                create: { name: "angostura", type: "bitter" },
+                create: {
+                  name: "angostura",
+                  type: "bitter",
+                  isAlcoholic: true,
+                },
               },
             },
             amount: 5,
@@ -35,7 +39,11 @@ async function main(prisma: PrismaClient) {
             ingredient: {
               connectOrCreate: {
                 where: { name: "simple syrup" },
-                create: { name: "simple syrup", type: "syrup" },
+                create: {
+                  name: "simple syrup",
+                  type: "syrup",
+                  isAlcoholic: false,
+                },
               },
             },
             amount: 10,
@@ -54,6 +62,7 @@ async function main(prisma: PrismaClient) {
   const mohito = await prisma.drink.create({
     data: {
       name: "Mohito",
+      isVirginAllowed: true,
       recipe: `1. Muddle the **mint leaves**, **lime wedges**, and **sugar** in a glass to release the flavors.
 2. Fill the glass with **ice cubes**.
 3. Pour in the **white rum**.
@@ -66,7 +75,7 @@ async function main(prisma: PrismaClient) {
             ingredient: {
               connectOrCreate: {
                 where: { name: "rum" },
-                create: { name: "rum", type: "spirit" },
+                create: { name: "rum", type: "spirit", isAlcoholic: true },
               },
             },
             amount: 60,
@@ -76,7 +85,7 @@ async function main(prisma: PrismaClient) {
             ingredient: {
               connectOrCreate: {
                 where: { name: "lime" },
-                create: { name: "lime", type: "fruit" },
+                create: { name: "lime", type: "fruit", isAlcoholic: false },
               },
             },
             amount: 1,
@@ -86,7 +95,11 @@ async function main(prisma: PrismaClient) {
             ingredient: {
               connectOrCreate: {
                 where: { name: "sugar" },
-                create: { name: "sugar", type: "sweetener" },
+                create: {
+                  name: "sugar",
+                  type: "sweetener",
+                  isAlcoholic: false,
+                },
               },
             },
             amount: 2,
@@ -96,7 +109,7 @@ async function main(prisma: PrismaClient) {
             ingredient: {
               connectOrCreate: {
                 where: { name: "mint" },
-                create: { name: "mint", type: "herb" },
+                create: { name: "mint", type: "herb", isAlcoholic: false },
               },
             },
             amount: 10,
@@ -106,7 +119,11 @@ async function main(prisma: PrismaClient) {
             ingredient: {
               connectOrCreate: {
                 where: { name: "sparkling water" },
-                create: { name: "sparkling water", type: "mixer" },
+                create: {
+                  name: "sparkling water",
+                  type: "mixer",
+                  isAlcoholic: false,
+                },
               },
             },
             amount: 200,
@@ -137,7 +154,7 @@ async function main(prisma: PrismaClient) {
             ingredient: {
               connectOrCreate: {
                 where: { name: "mint" },
-                create: { name: "mint", type: "herb" },
+                create: { name: "mint", type: "herb", isAlcoholic: false },
               },
             },
             amount: 10,
@@ -147,7 +164,11 @@ async function main(prisma: PrismaClient) {
             ingredient: {
               connectOrCreate: {
                 where: { name: "sugar" },
-                create: { name: "sugar", type: "sweetener" },
+                create: {
+                  name: "sugar",
+                  type: "sweetener",
+                  isAlcoholic: false,
+                },
               },
             },
             amount: 1,
@@ -157,7 +178,7 @@ async function main(prisma: PrismaClient) {
             ingredient: {
               connectOrCreate: {
                 where: { name: "whisky" },
-                create: { name: "whisky", type: "spirit" },
+                create: { name: "whisky", type: "spirit", isAlcoholic: true },
               },
             },
             amount: 45,

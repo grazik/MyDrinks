@@ -3,6 +3,7 @@ import { IngredientType, Prisma, PrismaClient } from "@prisma/client";
 type IngredientInput = {
   name: string;
   type: IngredientType;
+  isAlcoholic: boolean;
   amount: number;
   unit: string;
 };
@@ -10,6 +11,8 @@ type IngredientInput = {
 type DrinkInput = {
   name: string;
   recipe: string;
+  isVirginAllowed: boolean;
+  virginNote?: string;
   ingredients: IngredientInput[];
 };
 
@@ -20,33 +23,84 @@ const EVENT_DATE = new Date("2026-10-31T17:00:00+01:00");
 const drinks: DrinkInput[] = [
   {
     name: "Blood Moon",
+    isVirginAllowed: false,
     recipe: `1. In a cocktail shaker, combine the **whisky**, **lemon juice**, and **simple syrup**. If using **egg white** (optional), add it and dry shake without ice first.
 2. Add **ice** and shake again until the outside of the shaker is frosty.
 3. Strain into a rocks glass over fresh **ice cubes**.
 4. Slowly pour the **dry red wine** over the back of a bar spoon so it floats on top like a blood-red moon, and enjoy! 🎃`,
     ingredients: [
-      { name: "whisky", type: "spirit", amount: 60, unit: "ml" },
-      { name: "lemon", type: "fruit", amount: 25, unit: "ml" },
-      { name: "simple syrup", type: "syrup", amount: 20, unit: "ml" },
-      { name: "red wine", type: "spirit", amount: 20, unit: "ml" },
-      { name: "egg white", type: "mixer", amount: 30, unit: "ml" },
+      {
+        name: "whisky",
+        type: "spirit",
+        isAlcoholic: true,
+        amount: 60,
+        unit: "ml",
+      },
+      {
+        name: "lemon",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 25,
+        unit: "ml",
+      },
+      {
+        name: "simple syrup",
+        type: "syrup",
+        isAlcoholic: false,
+        amount: 20,
+        unit: "ml",
+      },
+      {
+        name: "red wine",
+        type: "spirit",
+        isAlcoholic: true,
+        amount: 20,
+        unit: "ml",
+      },
+      {
+        name: "egg white",
+        type: "mixer",
+        isAlcoholic: false,
+        amount: 30,
+        unit: "ml",
+      },
     ],
   },
   {
     name: "Black Widow",
+    isVirginAllowed: false,
     recipe: `1. In a cocktail shaker, combine the **vodka**, **blackcurrant liqueur**, and **lime juice**.
 2. Fill the shaker with **ice cubes** and shake hard.
 3. Strain into a chilled coupe glass and enjoy! 🎃
 
 _Tip: if it's too sweet, use 25 ml liqueur and 25 ml lime juice._`,
     ingredients: [
-      { name: "vodka", type: "spirit", amount: 40, unit: "ml" },
-      { name: "blackcurrant liqueur", type: "spirit", amount: 30, unit: "ml" },
-      { name: "lime", type: "fruit", amount: 20, unit: "ml" },
+      {
+        name: "vodka",
+        type: "spirit",
+        isAlcoholic: true,
+        amount: 40,
+        unit: "ml",
+      },
+      {
+        name: "blackcurrant liqueur",
+        type: "spirit",
+        isAlcoholic: true,
+        amount: 30,
+        unit: "ml",
+      },
+      {
+        name: "lime",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 20,
+        unit: "ml",
+      },
     ],
   },
   {
     name: "Vampire's Kiss",
+    isVirginAllowed: false,
     recipe: `1. Fill a rocks glass with **crushed ice**.
 2. Add the **gin**, **lemon juice**, and **simple syrup** (10–15 ml, to taste), then stir.
 3. Top with more crushed ice to form a mound and slowly drizzle the **cherry liqueur** over it so it bleeds down through the ice.
@@ -54,16 +108,53 @@ _Tip: if it's too sweet, use 25 ml liqueur and 25 ml lime juice._`,
 
 _Tip: use 10 ml syrup if the cherry liqueur is sweet. If it's pale or dry, add a little grenadine or blackcurrant liqueur to the drizzle for colour._`,
     ingredients: [
-      { name: "gin", type: "spirit", amount: 50, unit: "ml" },
-      { name: "lemon", type: "fruit", amount: 25, unit: "ml" },
-      { name: "simple syrup", type: "syrup", amount: 10, unit: "ml" },
-      { name: "cherry liqueur", type: "spirit", amount: 20, unit: "ml" },
-      { name: "lemon", type: "fruit", amount: 1, unit: "slice" },
-      { name: "cherry", type: "fruit", amount: 1, unit: "pieces" },
+      {
+        name: "gin",
+        type: "spirit",
+        isAlcoholic: true,
+        amount: 50,
+        unit: "ml",
+      },
+      {
+        name: "lemon",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 25,
+        unit: "ml",
+      },
+      {
+        name: "simple syrup",
+        type: "syrup",
+        isAlcoholic: false,
+        amount: 10,
+        unit: "ml",
+      },
+      {
+        name: "cherry liqueur",
+        type: "spirit",
+        isAlcoholic: true,
+        amount: 20,
+        unit: "ml",
+      },
+      {
+        name: "lemon",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 1,
+        unit: "slice",
+      },
+      {
+        name: "cherry",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 1,
+        unit: "pieces",
+      },
     ],
   },
   {
     name: "Toxic Waste",
+    isVirginAllowed: false,
     recipe: `1. Fill a highball glass with **ice cubes**.
 2. Pour in the **vodka**, **melon liqueur**, **lime juice**, and **lemon juice**.
 3. Top with **lemon-lime soda** (e.g. Sprite) and stir briefly.
@@ -71,16 +162,54 @@ _Tip: use 10 ml syrup if the cherry liqueur is sweet. If it's pale or dry, add a
 
 _Tip: replace half the soda with tonic water and the drink will glow under UV light._`,
     ingredients: [
-      { name: "vodka", type: "spirit", amount: 40, unit: "ml" },
-      { name: "melon liqueur", type: "spirit", amount: 30, unit: "ml" },
-      { name: "lime", type: "fruit", amount: 20, unit: "ml" },
-      { name: "lemon", type: "fruit", amount: 10, unit: "ml" },
-      { name: "lemon-lime soda", type: "mixer", amount: 70, unit: "ml" },
-      { name: "cherry", type: "fruit", amount: 1, unit: "pieces" },
+      {
+        name: "vodka",
+        type: "spirit",
+        isAlcoholic: true,
+        amount: 40,
+        unit: "ml",
+      },
+      {
+        name: "melon liqueur",
+        type: "spirit",
+        isAlcoholic: true,
+        amount: 30,
+        unit: "ml",
+      },
+      {
+        name: "lime",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 20,
+        unit: "ml",
+      },
+      {
+        name: "lemon",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 10,
+        unit: "ml",
+      },
+      {
+        name: "lemon-lime soda",
+        type: "mixer",
+        isAlcoholic: false,
+        amount: 70,
+        unit: "ml",
+      },
+      {
+        name: "cherry",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 1,
+        unit: "pieces",
+      },
     ],
   },
   {
     name: "Witching Hour",
+    isVirginAllowed: true,
+    virginNote: "Add 20 ml lemon juice and 15 ml simple syrup.",
     recipe: `1. Fill a highball glass with **ice cubes**.
 2. Add the **gin**, **tonic water**, and a pinch of **edible glitter** (optional), and stir briefly.
 3. Slowly pour the **butterfly pea flower concentrate** over the back of a bar spoon so it forms a blue layer on top.
@@ -88,19 +217,39 @@ _Tip: replace half the soda with tonic water and the drink will glow under UV li
 
 _Tip: if the concentrate is a sweetened syrup it will sink, so add it first. The tonic makes the drink glow under UV light._`,
     ingredients: [
-      { name: "gin", type: "spirit", amount: 50, unit: "ml" },
+      {
+        name: "gin",
+        type: "spirit",
+        isAlcoholic: true,
+        amount: 50,
+        unit: "ml",
+      },
       {
         name: "butterfly pea flower concentrate",
         type: "mixer",
+        isAlcoholic: false,
         amount: 15,
         unit: "ml",
       },
-      { name: "tonic water", type: "mixer", amount: 150, unit: "ml" },
-      { name: "lemon", type: "fruit", amount: 1, unit: "slice" },
+      {
+        name: "tonic water",
+        type: "mixer",
+        isAlcoholic: false,
+        amount: 150,
+        unit: "ml",
+      },
+      {
+        name: "lemon",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 1,
+        unit: "slice",
+      },
     ],
   },
   {
     name: "Poisoned Apple",
+    isVirginAllowed: true,
     recipe: `1. Fill a highball glass with **ice cubes**.
 2. Pour in the **whisky**, **cloudy apple juice**, and **lemon juice**.
 3. Top with **ginger ale** and stir briefly.
@@ -109,16 +258,53 @@ _Tip: if the concentrate is a sweetened syrup it will sink, so add it first. The
 
 _Tip: leave out the whisky for a non-alcoholic version._`,
     ingredients: [
-      { name: "whisky", type: "spirit", amount: 45, unit: "ml" },
-      { name: "apple juice", type: "mixer", amount: 60, unit: "ml" },
-      { name: "lemon", type: "fruit", amount: 15, unit: "ml" },
-      { name: "ginger ale", type: "mixer", amount: 80, unit: "ml" },
-      { name: "grenadine", type: "syrup", amount: 10, unit: "ml" },
-      { name: "apple", type: "fruit", amount: 1, unit: "slice" },
+      {
+        name: "whisky",
+        type: "spirit",
+        isAlcoholic: true,
+        amount: 45,
+        unit: "ml",
+      },
+      {
+        name: "apple juice",
+        type: "mixer",
+        isAlcoholic: false,
+        amount: 60,
+        unit: "ml",
+      },
+      {
+        name: "lemon",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 15,
+        unit: "ml",
+      },
+      {
+        name: "ginger ale",
+        type: "mixer",
+        isAlcoholic: false,
+        amount: 80,
+        unit: "ml",
+      },
+      {
+        name: "grenadine",
+        type: "syrup",
+        isAlcoholic: false,
+        amount: 10,
+        unit: "ml",
+      },
+      {
+        name: "apple",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 1,
+        unit: "slice",
+      },
     ],
   },
   {
     name: "Shapeshifter",
+    isVirginAllowed: false,
     recipe: `1. Fill a highball glass with **ice cubes**.
 2. Add the **butterfly pea flower concentrate**, **simple syrup**, and **sparkling water**, and stir briefly. The drink turns deep blue.
 3. Serve with the **lemon juice** in a shot glass as the "antidote". Pour it in and watch the drink turn pink, and enjoy! 🎃
@@ -128,30 +314,81 @@ _Tip: use plain sparkling water, not Sprite or tonic. Their acidity would turn t
       {
         name: "butterfly pea flower concentrate",
         type: "mixer",
+        isAlcoholic: false,
         amount: 20,
         unit: "ml",
       },
-      { name: "simple syrup", type: "syrup", amount: 20, unit: "ml" },
-      { name: "sparkling water", type: "mixer", amount: 150, unit: "ml" },
-      { name: "lemon", type: "fruit", amount: 30, unit: "ml" },
+      {
+        name: "simple syrup",
+        type: "syrup",
+        isAlcoholic: false,
+        amount: 20,
+        unit: "ml",
+      },
+      {
+        name: "sparkling water",
+        type: "mixer",
+        isAlcoholic: false,
+        amount: 150,
+        unit: "ml",
+      },
+      {
+        name: "lemon",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 30,
+        unit: "ml",
+      },
     ],
   },
   {
     name: "Evil Eye",
+    isVirginAllowed: false,
     recipe: `1. Fill a highball glass with **ice cubes**.
 2. Pour in the **cherry nectar** (or cranberry juice) and **lime juice**.
 3. Top with **ginger ale** and stir briefly.
 4. Push a **cocktail cherry** into a canned **lychee**, put the eyeball on a cocktail pick, rest it on the rim, and enjoy! 🎃`,
     ingredients: [
-      { name: "cherry nectar", type: "mixer", amount: 120, unit: "ml" },
-      { name: "lime", type: "fruit", amount: 15, unit: "ml" },
-      { name: "ginger ale", type: "mixer", amount: 60, unit: "ml" },
-      { name: "lychee", type: "fruit", amount: 1, unit: "pieces" },
-      { name: "cherry", type: "fruit", amount: 1, unit: "pieces" },
+      {
+        name: "cherry nectar",
+        type: "mixer",
+        isAlcoholic: false,
+        amount: 120,
+        unit: "ml",
+      },
+      {
+        name: "lime",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 15,
+        unit: "ml",
+      },
+      {
+        name: "ginger ale",
+        type: "mixer",
+        isAlcoholic: false,
+        amount: 60,
+        unit: "ml",
+      },
+      {
+        name: "lychee",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 1,
+        unit: "pieces",
+      },
+      {
+        name: "cherry",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 1,
+        unit: "pieces",
+      },
     ],
   },
   {
     name: "Ghost",
+    isVirginAllowed: false,
     recipe: `1. In a cocktail shaker, combine the cold **milk**, **lychee syrup** (from the can), and a very small pinch of **ground ginger**.
 2. Fill the shaker with **ice cubes** and shake very hard for about 15 seconds.
 3. Strain into a glass without ice.
@@ -159,10 +396,34 @@ _Tip: use plain sparkling water, not Sprite or tonic. Their acidity would turn t
 
 _Tip: don't add citrus or anything carbonated, or the milk will curdle._`,
     ingredients: [
-      { name: "milk", type: "mixer", amount: 120, unit: "ml" },
-      { name: "lychee syrup", type: "syrup", amount: 30, unit: "ml" },
-      { name: "ground ginger", type: "bitter", amount: 1, unit: "pinch" },
-      { name: "lychee", type: "fruit", amount: 1, unit: "pieces" },
+      {
+        name: "milk",
+        type: "mixer",
+        isAlcoholic: false,
+        amount: 120,
+        unit: "ml",
+      },
+      {
+        name: "lychee syrup",
+        type: "syrup",
+        isAlcoholic: false,
+        amount: 30,
+        unit: "ml",
+      },
+      {
+        name: "ground ginger",
+        type: "bitter",
+        isAlcoholic: false,
+        amount: 1,
+        unit: "pinch",
+      },
+      {
+        name: "lychee",
+        type: "fruit",
+        isAlcoholic: false,
+        amount: 1,
+        unit: "pieces",
+      },
     ],
   },
 ];
@@ -189,13 +450,13 @@ const createEvent = async (tx: Prisma.TransactionClient) => {
       continue;
     }
 
-    for (const { name, type } of drink.ingredients) {
+    for (const { name, type, isAlcoholic } of drink.ingredients) {
       if (ingredientIds.has(name)) continue;
 
       const ingredient = await tx.ingredient.upsert({
         where: { name },
         update: {},
-        create: { name, type },
+        create: { name, type, isAlcoholic },
       });
       ingredientIds.set(name, ingredient.id);
     }
@@ -206,6 +467,8 @@ const createEvent = async (tx: Prisma.TransactionClient) => {
       data: {
         name: drink.name,
         recipe: drink.recipe,
+        isVirginAllowed: drink.isVirginAllowed,
+        virginNote: drink.virginNote,
         source_url: "Manually curated",
         image: `/images/drinks/${sanitizedName}.png`,
         slug: `/drinks/${sanitizedName}`,
