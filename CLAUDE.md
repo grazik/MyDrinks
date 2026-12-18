@@ -8,12 +8,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev        # Start development server
 npm run build      # Build for production
 npm run lint       # Run ESLint
-npx prisma db push       # Sync schema with database
+npx prisma migrate dev --name <change>   # Create + apply a migration from schema.prisma edits
+npx prisma migrate deploy                # Apply pending migrations (prod / CI; never generates)
+npx prisma migrate status                # Show applied vs pending migrations
 npx prisma db seed       # Seed the database (via tsx prisma/seed.ts)
 npx prisma studio        # Open Prisma Studio GUI
 ```
 
 No test suite is configured in this project.
+
+Never use `prisma db push`: the schema is migration-managed (`prisma/migrations/`).
+Triggers and functions live in migrations too; Prisma does not diff them, so a
+change to one is a new migration with `CREATE OR REPLACE`, never an edit to an
+applied migration file.
+
+Production migrations are run by hand, not by CI: run `npx prisma migrate deploy`
+against the production `DATABASE_URL` before merging code that depends on a new
+migration, or the deployed app queries columns that don't exist yet.
 
 ## Architecture Overview
 

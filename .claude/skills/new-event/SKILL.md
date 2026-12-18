@@ -37,8 +37,7 @@ It prints the target database host, whether the two Event triggers are installed
 
 - **Slug taken:** the script skips creation and only re-activates the old event. Choose a new slug.
 - **Drink name exists:** `Drink.name` is unique, so the existing drink gets *linked* as it is. Its recipe, ingredients and virgin version are not updated. Tell the user, and rename the drink if they meant it to be new.
-- **Triggers missing:** activating will complete the old event without resolving its open orders and without broadcasting bar open/close. Apply them first (both files are idempotent):
-  `npx prisma db execute --file prisma/sql/<file>.sql --schema prisma/schema.prisma`
+- **Triggers missing:** activating will complete the old event without resolving its open orders and without broadcasting bar open/close. The database is behind on migrations; tell the user to run `npx prisma migrate deploy` against it first.
 - **Ingredients:** reuse existing names exactly. `Ingredient.name` is unique and the seed upserts with `update: {}`, so a new spelling creates a duplicate ingredient. A different `type` or `isAlcoholic` on an existing name is silently ignored.
 - **Planned mocktail uses a 🍸 ingredient:** it will be a cocktail, because an existing ingredient keeps its flag. Tell the user. Don't work around it with a new spelling or by changing the flag: existing flags change only through a hand-reviewed list.
 
