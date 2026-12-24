@@ -31,24 +31,15 @@
   }
 
   &__illustration {
-    width: 144px;
-    height: 168px;
+    display: flex;
     color: var(--color-amber-gold);
+    // closest-side ends the glow inside the box; the default size runs past
+    // it and leaves visible straight edges.
     background: radial-gradient(
       closest-side,
       color-mix(in srgb, var(--color-amber-gold) 20%, transparent),
       transparent
     );
-  }
-
-  &__sparkle {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: status-screen-twinkle 3s ease-in-out infinite;
-
-    &--late {
-      animation-delay: -1.5s;
-    }
   }
 
   &--large {
@@ -73,18 +64,5 @@
       opacity: 1;
       text-wrap: balance;
     }
-  }
-}
-
-@keyframes status-screen-twinkle {
-  50% {
-    opacity: 0.3;
-    transform: scale(0.75);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .status-screen__sparkle {
-    animation: none;
   }
 }

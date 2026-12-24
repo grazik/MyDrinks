@@ -15,7 +15,6 @@ interface CompactStatusScreenProps extends CommonStatusScreenProps {
 
 interface LargeStatusScreenProps extends CommonStatusScreenProps {
   size: "large";
-  /** SVG shapes drawn on a 120×140 canvas. */
   illustration: ReactNode;
   Heading: "h1" | "h2" | "h3";
   action: ReactNode;
@@ -31,18 +30,7 @@ export const StatusScreen = (props: StatusScreenProps) => {
 
     return (
       <div className="status-screen status-screen--large">
-        <svg
-          className="status-screen__illustration"
-          viewBox="0 0 120 140"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          {illustration}
-        </svg>
+        <div className="status-screen__illustration">{illustration}</div>
         <Heading className="status-screen__title">{title}</Heading>
         <p className="status-screen__description">{description}</p>
         {action}
