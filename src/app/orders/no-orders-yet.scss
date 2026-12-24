@@ -1,6 +1,55 @@
+@use "/src/styles/breakpoints";
+
 .no-orders-yet {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 1.5rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 3rem 0;
+  text-align: center;
+
+  @include breakpoints.from-tablet-landscape {
+    padding: 4rem 0;
+  }
+
+  &__glass {
+    width: 144px;
+    height: 168px;
+    color: var(--color-amber-gold);
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-amber-gold) 20%, transparent),
+      transparent
+    );
+  }
+
+  &__sparkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: no-orders-yet-twinkle 3s ease-in-out infinite;
+
+    &--late {
+      animation-delay: -1.5s;
+    }
+  }
+
+  &__description {
+    max-width: 30rem;
+    text-wrap: balance;
+    margin-bottom: 1rem;
+    color: var(--color-text-muted);
+  }
+}
+
+@keyframes no-orders-yet-twinkle {
+  50% {
+    opacity: 0.3;
+    transform: scale(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .no-orders-yet__sparkle {
+    animation: none;
+  }
 }
