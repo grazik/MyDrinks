@@ -1,6 +1,5 @@
 import { Cta } from "@/src/components/atoms/Cta/Cta";
-import { H2SubsectionHeading } from "@/src/components/atoms/SectionHeading/SectionHeading";
-import { OrdersEmptyState } from "@/src/app/orders/OrdersEmptyState";
+import { StatusScreen } from "@/src/components/atoms/StatusScreen/StatusScreen";
 
 const ShakerAtNight = () => (
   <>
@@ -10,7 +9,7 @@ const ShakerAtNight = () => (
     <path d="M39 68L43 110" opacity="0.5" />
     <path d="M98 12A14 14 0 1 0 112 32A12 12 0 0 1 98 12Z" />
     <path
-      className="orders-empty-state__sparkle"
+      className="status-screen__sparkle"
       d="M98 56L100 62L106 64L100 66L98 72L96 66L90 64L96 62Z"
       strokeWidth="2"
     />
@@ -18,9 +17,11 @@ const ShakerAtNight = () => (
 );
 
 export const BarClosed = () => (
-  <OrdersEmptyState
+  <StatusScreen
+    size="large"
     illustration={<ShakerAtNight />}
-    heading={<H2SubsectionHeading>The bar is closed</H2SubsectionHeading>}
+    Heading="h2"
+    title="The bar is closed"
     description="There are no live events right now, but the recipe book is always open. Find your next favorite drink while you wait."
     action={
       <Cta href="/" fill="outline">

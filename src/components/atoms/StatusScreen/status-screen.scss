@@ -1,3 +1,5 @@
+@use "/src/styles/breakpoints";
+
 .status-screen {
   display: flex;
   flex-direction: column;
@@ -26,5 +28,63 @@
     opacity: 0.5;
     line-height: 1.5;
     margin: 0;
+  }
+
+  &__illustration {
+    width: 144px;
+    height: 168px;
+    color: var(--color-amber-gold);
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-amber-gold) 20%, transparent),
+      transparent
+    );
+  }
+
+  &__sparkle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: status-screen-twinkle 3s ease-in-out infinite;
+
+    &--late {
+      animation-delay: -1.5s;
+    }
+  }
+
+  &--large {
+    gap: 1rem;
+    padding: 3rem 0;
+
+    @include breakpoints.from-tablet-landscape {
+      padding: 4rem 0;
+    }
+
+    .status-screen__title {
+      font-size: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .status-screen__description {
+      max-width: 30rem;
+      margin-bottom: 1rem;
+      font-size: 1.25rem;
+      line-height: 1.6;
+      color: var(--color-text-muted);
+      opacity: 1;
+      text-wrap: balance;
+    }
+  }
+}
+
+@keyframes status-screen-twinkle {
+  50% {
+    opacity: 0.3;
+    transform: scale(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-screen__sparkle {
+    animation: none;
   }
 }
