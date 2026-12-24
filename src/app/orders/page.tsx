@@ -5,7 +5,7 @@ export default async function OrdersPage() {
   const activeEvent = await getActiveEvent();
 
   return (
-    <main className="wrapper">
+    <main className="wrapper page">
       <h1 className="main-heading">Orders</h1>
       <ActiveOrdersSection event={activeEvent} />
     </main>

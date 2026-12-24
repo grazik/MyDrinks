@@ -1,0 +1,13 @@
+.active-orders-section {
+  &__header {
+    margin: 1.5rem 0;
+  }
+
+  &__label {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+}

@@ -14,6 +14,8 @@ import { useRecentlyUpdated } from "@/src/hooks/useRecentlyUpdated";
 import { NoOrdersYet } from "@/src/app/orders/NoOrdersYet";
 import { withViewTransition } from "@/src/utils/viewTransition";
 
+import "./active-orders-section.scss";
+
 // Outlasts the glow's own delay + duration so the card keeps the class until
 // the animation has finished.
 const HIGHLIGHT_DURATION_MS = 2000;
@@ -73,8 +75,11 @@ export const ActiveOrdersSectionClient = ({
   }
 
   return (
-    <section>
-      <H2SectionHeading>Bar is opened - {activeEvent.title}</H2SectionHeading>
+    <section className="active-orders-section">
+      <div className="active-orders-section__header">
+        <p className="active-orders-section__label">Bar is open</p>
+        <H2SectionHeading>{activeEvent.title}</H2SectionHeading>
+      </div>
       {sortedOrders.length === 0 ? (
         <NoOrdersYet eventSlug={activeEvent.slug} />
       ) : (

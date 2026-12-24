@@ -1,6 +1,6 @@
 @use "/src/styles/breakpoints";
 
-.no-orders-yet {
+.orders-empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -12,7 +12,7 @@
     padding: 4rem 0;
   }
 
-  &__glass {
+  &__illustration {
     width: 144px;
     height: 168px;
     color: var(--color-amber-gold);
@@ -26,7 +26,7 @@
   &__sparkle {
     transform-box: fill-box;
     transform-origin: center;
-    animation: no-orders-yet-twinkle 3s ease-in-out infinite;
+    animation: orders-empty-state-twinkle 3s ease-in-out infinite;
 
     &--late {
       animation-delay: -1.5s;
@@ -41,7 +41,7 @@
   }
 }
 
-@keyframes no-orders-yet-twinkle {
+@keyframes orders-empty-state-twinkle {
   50% {
     opacity: 0.3;
     transform: scale(0.75);
@@ -49,7 +49,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .no-orders-yet__sparkle {
+  .orders-empty-state__sparkle {
     animation: none;
   }
 }
