@@ -1,0 +1,34 @@
+.illustration {
+  display: flex;
+  color: var(--color-amber-gold);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-amber-gold) 20%, transparent),
+    transparent
+  );
+
+  // MUST stay an attribute with a value: the SVG build renames classes and
+  // drops empty attributes.
+  [data-twinkle] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: illustration-twinkle 3s ease-in-out infinite;
+  }
+
+  [data-twinkle="late"] {
+    animation-delay: -1.5s;
+  }
+}
+
+@keyframes illustration-twinkle {
+  50% {
+    opacity: 0.3;
+    transform: scale(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .illustration [data-twinkle] {
+    animation: none;
+  }
+}

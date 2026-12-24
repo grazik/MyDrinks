@@ -3,7 +3,7 @@ import { StatusScreen } from "@/src/components/atoms/StatusScreen/StatusScreen";
 export const NoActiveEventStatusScreen = () => (
   <StatusScreen
     icon="/icons/shaker-moon.png"
-    title="No active event."
+    title="No active event"
     description="The bar is currently closed. Guests can browse recipes, but ordering is disabled."
   />
 );
@@ -11,7 +11,7 @@ export const NoActiveEventStatusScreen = () => (
 export const NoOrderSelectedStatusScreen = () => (
   <StatusScreen
     icon="/icons/book-search.png"
-    title="No order selected."
+    title="No order selected"
     description="Tap an order card to view its recipe details and instructions."
   />
 );
@@ -27,7 +27,7 @@ export const PendingStatusScreen = () => (
 export const MixingStatusScreen = () => (
   <StatusScreen
     icon="/icons/mixing-glass.png"
-    title="No drinks in progress."
+    title="No drinks in progress"
     description="Pick an order from PENDING to start mixing."
   />
 );
@@ -35,7 +35,7 @@ export const MixingStatusScreen = () => (
 export const ReadyStatusScreen = () => (
   <StatusScreen
     icon="/icons/checkbox.png"
-    title="The bar top is clear."
+    title="The bar top is clear"
     description="All ready drinks have been picked up by guests."
   />
 );
@@ -43,7 +43,7 @@ export const ReadyStatusScreen = () => (
 export const HistoryStatusScreen = () => (
   <StatusScreen
     icon="/icons/history.png"
-    title="No history yet."
+    title="No history yet"
     description="Completed and cancelled orders will appear here."
   />
 );
