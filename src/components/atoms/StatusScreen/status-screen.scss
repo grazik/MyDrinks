@@ -30,18 +30,6 @@
     margin: 0;
   }
 
-  &__illustration {
-    display: flex;
-    color: var(--color-amber-gold);
-    // closest-side ends the glow inside the box; the default size runs past
-    // it and leaves visible straight edges.
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--color-amber-gold) 20%, transparent),
-      transparent
-    );
-  }
-
   &--large {
     gap: 1rem;
     padding: 3rem 0;

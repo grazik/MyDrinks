@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import Image from "next/image";
+import { Illustration } from "@/src/components/atoms/Illustration/Illustration";
 
 import "./status-screen.scss";
 
@@ -30,7 +31,7 @@ export const StatusScreen = (props: StatusScreenProps) => {
 
     return (
       <div className="status-screen status-screen--large">
-        <div className="status-screen__illustration">{illustration}</div>
+        <Illustration>{illustration}</Illustration>
         <Heading className="status-screen__title">{title}</Heading>
         <p className="status-screen__description">{description}</p>
         {action}
