@@ -11,6 +11,7 @@ import { BarEvent } from "@/lib/sse/types";
 import { H2SectionHeading } from "@/src/components/atoms/SectionHeading/SectionHeading";
 import { OrdersGrid } from "@/src/components/organisms/OrdersGrid/OrdersGrid";
 import { useRecentlyUpdated } from "@/src/hooks/useRecentlyUpdated";
+import { NoOrdersYet } from "@/src/app/orders/NoOrdersYet";
 import { withViewTransition } from "@/src/utils/viewTransition";
 
 // Outlasts the glow's own delay + duration so the card keeps the class until
@@ -74,15 +75,19 @@ export const ActiveOrdersSectionClient = ({
   return (
     <section>
       <H2SectionHeading>Bar is opened - {activeEvent.title}</H2SectionHeading>
-      <OrdersGrid>
-        {sortedOrders.map((order) => (
-          <OrderCard
-            order={order}
-            key={order.id}
-            isRecentlyUpdated={isRecentlyUpdated(order.id)}
-          />
-        ))}
-      </OrdersGrid>
+      {sortedOrders.length === 0 ? (
+        <NoOrdersYet eventSlug={activeEvent.slug} />
+      ) : (
+        <OrdersGrid>
+          {sortedOrders.map((order) => (
+            <OrderCard
+              order={order}
+              key={order.id}
+              isRecentlyUpdated={isRecentlyUpdated(order.id)}
+            />
+          ))}
+        </OrdersGrid>
+      )}
     </section>
   );
 };
