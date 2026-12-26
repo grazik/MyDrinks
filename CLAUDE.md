@@ -90,8 +90,7 @@ Default to no comment — a stale comment is worse than none.
 
 > These rules define the intended product behavior and must be followed
 > strictly when implementing any ordering or event-related UI.
-> Most are implemented; still missing are **Past Orders** on `/orders` and
-> the "bar is closed" empty state on the Events tab.
+> Most are implemented; still missing is **Past Orders** on `/orders`.
 
 ### Ordering System
 

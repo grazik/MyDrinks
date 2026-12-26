@@ -1,7 +1,7 @@
 import { type Event } from "@prisma/client";
 import { getMyOrdersForEvent } from "@/dal/orders";
 import { ActiveOrdersSectionClient } from "@/src/app/orders/ActiveOrdersSectionClient";
-import { BarClosed } from "@/src/app/orders/BarClosed";
+import { BarClosed } from "@/src/components/organisms/BarClosed/BarClosed";
 
 type ActiveOrdersSectionProps = {
   event: Event | null;
