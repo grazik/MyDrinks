@@ -12,24 +12,17 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  &__image-wrapper {
-    position: relative;
+  &:hover {
+    --image-zoom: 1.1;
+  }
+
+  &__image {
     aspect-ratio: 16/9;
-    overflow: hidden;
 
     @include breakpoints.from-tablet-landscape {
       aspect-ratio: auto;
       min-height: 340px;
     }
-  }
-
-  &__image {
-    object-fit: cover;
-    transition: transform .3s ease-in-out;
-  }
-
-  &:hover &__image {
-    transform: scale(1.1);
   }
 
   &__content {

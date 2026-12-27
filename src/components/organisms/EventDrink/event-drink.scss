@@ -18,22 +18,13 @@
     flex-direction: row;
   }
 
-  .event-drink__image-wrapper {
-    align-self: stretch;
-    overflow: hidden;
-    margin-bottom: 16px;
-  }
-
   .event-drink__image {
-    transition: transform .3s;
+    align-self: stretch;
+    margin-bottom: 16px;
 
     @include breakpoints.tablet-only {
       max-height: 400px;
       object-fit: contain;
-    }
-
-    &:hover {
-      transform: scale(1.1);
     }
   }
 
@@ -50,5 +41,9 @@
     align-items: flex-start;
     gap: 12px;
     text-decoration: none;
+
+    &:hover {
+      --image-zoom: 1.1;
+    }
   }
 }
