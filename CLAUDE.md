@@ -90,8 +90,7 @@ Default to no comment — a stale comment is worse than none.
 
 > These rules define the intended product behavior and must be followed
 > strictly when implementing any ordering or event-related UI.
-> Most are implemented; still missing are **Past Orders** on `/orders` and
-> the "bar is closed" empty state on the Events tab.
+> Most are implemented; still missing is **Past Orders** on `/orders`.
 
 ### Ordering System
 
@@ -126,11 +125,29 @@ cart or basket — users place immediate "Quick Orders" only.
 - The entire card is clickable and navigates to the drink's PDP.
 - Cards keep the Virgin / Mocktail tags of active orders.
 
+### Events Tab
+
+Events are grouped by `Event.status`, never by date:
+
+| Section | Status | Order |
+|---|---|---|
+| Tonight | `ACTIVE` | one large card |
+| Coming up | `UPCOMING` | soonest first |
+| Past events | `COMPLETED` | latest first |
+
+- "Tonight" always shows; the other sections are hidden when empty.
+- `DRAFT` events are never shown to guests: not listed, and their direct link is a 404.
+- Past events keep full-colour photos. Greyscale means a cancelled order, and
+  past menus stay open for recipes.
+- The event page is headed "Tonight's menu" only for the active event, "Menu" otherwise.
+
 ### Empty States (No Active Event)
 
 When no event is active, the app functions as a recipe catalog only:
-- Show an elegant empty state on the "Events" tab communicating the bar is currently closed.
-- Show the same treatment on the `/orders` page.
+- On the "Events" tab, a slim "bar is closed" banner takes the active event's
+  place under "Tonight" and points to the sections below it.
+- On the `/orders` page, where there is nothing else to see, show the full
+  bar-closed empty state.
 - Never show Quick Order UI in this state anywhere in the app.
 
 ### Mocktails & Virgin Orders

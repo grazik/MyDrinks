@@ -4,6 +4,7 @@ import { useDrinkFilters } from "@/src/hooks/useDrinkFilters";
 import { DrinkWithIngredients } from "@/src/components/organisms/DrinksGrid/DrinkGrid";
 import { DrinksFilter } from "@/src/components/organisms/DrinksFilter/DrinksFilter";
 import { DrinksGrid } from "@/src/components/organisms/DrinksGrid/DrinksGrid";
+import { NoDrinksMatch } from "@/src/components/organisms/NoDrinksMatch/NoDrinksMatch";
 import { filterDrinks } from "@/src/components/organisms/DrinksCatalog/DrinksCatalog.utils";
 import { IngredientFilterOption } from "@/src/utils/ingredients/ingredients";
 
@@ -18,8 +19,11 @@ export const DrinksCatalogClient = ({
   spirits,
   additional,
 }: DrinksCatalogClientProps) => {
-  const { activeFilters, drinkType } = useDrinkFilters();
+  const { activeFilters, activeFilterNames, drinkType, clearFilters } =
+    useDrinkFilters();
   const filteredDrinks = filterDrinks(drinks, activeFilters, drinkType);
+  const isFilteredOut =
+    filteredDrinks.length === 0 && activeFilterNames.length > 0;
 
   return (
     <>
@@ -28,7 +32,11 @@ export const DrinksCatalogClient = ({
         additional={additional}
         resultCount={filteredDrinks.length}
       />
-      <DrinksGrid drinks={filteredDrinks} />
+      {isFilteredOut ? (
+        <NoDrinksMatch onClearFilters={clearFilters} />
+      ) : (
+        <DrinksGrid drinks={filteredDrinks} />
+      )}
     </>
   );
 };

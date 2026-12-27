@@ -1,0 +1,14 @@
+.bar-closed-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  &__icon {
+    width: 48px;
+    height: 56px;
+  }
+
+  &__text {
+    color: var(--color-text-muted);
+  }
+}

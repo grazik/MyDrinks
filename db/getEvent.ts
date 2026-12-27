@@ -5,6 +5,7 @@ export const getEventBySlug = async (slug: string) => {
   const event = await prisma.event.findFirst({
     where: {
       slug,
+      status: { not: "DRAFT" },
     },
   });
 
@@ -41,10 +42,31 @@ export const getActiveEvent = cache(async () => {
   return event;
 });
 
+export const getUpcomingEvents = () =>
+  prisma.event.findMany({
+    where: {
+      status: "UPCOMING",
+    },
+    orderBy: {
+      eventDate: "asc",
+    },
+  });
+
+export const getPastEvents = () =>
+  prisma.event.findMany({
+    where: {
+      status: "COMPLETED",
+    },
+    orderBy: {
+      eventDate: "desc",
+    },
+  });
+
 export const getEventWithDrinksBySlug = async (slug: string) => {
   const event = await prisma.event.findUnique({
     where: {
       slug,
+      status: { not: "DRAFT" },
     },
     include: {
       eventDrink: {

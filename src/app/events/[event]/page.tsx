@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { EventStatus } from "@prisma/client";
 import { getEventBySlug, getEventWithDrinksBySlug } from "@/db/getEvent";
 import { notFound } from "next/navigation";
 import { ContentBand } from "@/src/components/atoms/ContentBand/ContentBand";
@@ -47,7 +48,12 @@ export default async function EventPage({ params }: DrinkPageProps) {
           description={event.description}
         />
         <div className="event-page__content">
-          <EventDrinksSection drinks={drinks} />
+          <EventDrinksSection
+            heading={
+              event.status === EventStatus.ACTIVE ? "Tonight's menu" : "Menu"
+            }
+            drinks={drinks}
+          />
         </div>
       </div>
     </main>

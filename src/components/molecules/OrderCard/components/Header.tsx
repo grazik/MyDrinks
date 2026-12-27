@@ -2,6 +2,7 @@ import "./header.scss";
 import { Tag } from "@/src/components/atoms/tag/Tag";
 import tokens from "@/src/styles/tokens.module.scss";
 import { OrderStatus } from "@prisma/client";
+import { formatDate } from "@/src/utils/formatDate";
 
 export enum HeaderVariant {
   ACTIVE = "active",
@@ -29,16 +30,10 @@ export const Header = ({ variant, orderNumber, createdAt }: HeaderProps) => {
     minute: "2-digit",
   });
 
-  const date = createdAt.toLocaleDateString("pl-pl", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-
   const leftContent =
     variant === HeaderVariant.ACTIVE
       ? `Order #${String(orderNumber).padStart(3, "0")}`
-      : date;
+      : formatDate(createdAt);
 
   const rightContent = {
     [HeaderVariant.ACTIVE]: <p className="body-text">{time}</p>,

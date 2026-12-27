@@ -1,5 +1,6 @@
 .event-card {
   width: 100%;
+  padding-bottom: .5rem;
   text-decoration: none;
 
   .event-card__image-wrapper {
@@ -36,11 +37,17 @@
     padding: 0 1.5rem 1rem;
   }
 
+  .event-card__date {
+    display: block;
+    margin-top: .75rem;
+    color: var(--color-text-muted);
+  }
+
   .event-card__description {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    padding-block: .5rem;
+    margin-top: .25rem;
   }
 }

@@ -8,4 +8,8 @@
   &--danger {
     --color: var(--color-cherry-red);
   }
+
+  &--neutral {
+    --color: var(--color-light-border);
+  }
 }
