@@ -1,6 +1,6 @@
 import { Event } from "@prisma/client";
-import Image from "next/image";
 import { Cta } from "@/src/components/atoms/Cta/Cta";
+import { ZoomImage } from "@/src/components/atoms/ZoomImage/ZoomImage";
 
 import "./active-event-card.scss";
 
@@ -13,17 +13,13 @@ export const ActiveEventCard = ({ event }: ActiveEventCardProps) => {
 
   return (
     <article className="active-event-card">
-      <div className="active-event-card__image-wrapper">
-        {image && (
-          <Image
-            className="active-event-card__image"
-            src={image}
-            alt=""
-            fill={true}
-            sizes="(min-width: 768px) 50vw, 100vw"
-          />
-        )}
-      </div>
+      <ZoomImage
+        className="active-event-card__image"
+        src={image}
+        alt=""
+        fill={true}
+        sizes="(min-width: 768px) 50vw, 100vw"
+      />
       <div className="active-event-card__content">
         <p className="eyebrow-text">Bar is open</p>
         <h3 className="main-heading active-event-card__title">{title}</h3>

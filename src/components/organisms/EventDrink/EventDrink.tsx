@@ -1,10 +1,10 @@
 import { Drink } from "@prisma/client";
-import Image from "next/image";
 import "./event-drink.scss";
 import { IngredientsSection } from "@/src/components/organisms/IngredientsSection/IngredientsSection";
 import { QuickOrderControls } from "@/src/components/organisms/QuickOrderControls/QuickOrderControls";
 import Link from "next/link";
 import { H3SectionHeading } from "@/src/components/atoms/SectionHeading/SectionHeading";
+import { ZoomImage } from "@/src/components/atoms/ZoomImage/ZoomImage";
 import {
   AlcoholFreeKind,
   AlcoholFreeTag,
@@ -32,15 +32,13 @@ export const EventDrink = async ({ drink }: EventDrinkProps) => {
             />
           )}
           {drink.image && (
-            <div className="event-drink__image-wrapper">
-              <Image
-                className={"event-drink__image"}
-                src={drink.image}
-                alt=""
-                width={1024}
-                height={1024}
-              />
-            </div>
+            <ZoomImage
+              className="event-drink__image"
+              src={drink.image}
+              alt=""
+              width={1024}
+              height={1024}
+            />
           )}
         </Link>
       </div>
