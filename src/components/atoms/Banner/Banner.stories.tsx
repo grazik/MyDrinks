@@ -22,3 +22,10 @@ export const Danger: Story = {
     variant: "danger",
   },
 };
+
+export const Neutral: Story = {
+  args: {
+    children: "The bar is closed right now.",
+    variant: "neutral",
+  },
+};

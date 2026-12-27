@@ -77,7 +77,7 @@ export const ActiveOrdersSectionClient = ({
   return (
     <section className="active-orders-section">
       <div className="active-orders-section__header">
-        <p className="active-orders-section__label">Bar is open</p>
+        <p className="eyebrow-text">Bar is open</p>
         <H2SectionHeading>{activeEvent.title}</H2SectionHeading>
       </div>
       {sortedOrders.length === 0 ? (

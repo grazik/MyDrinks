@@ -32,6 +32,14 @@
   letter-spacing: 0.06em;
 }
 
+/* Eyebrow: small label above a heading */
+.eyebrow-text {
+  font-size: 1rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
 /* Card Title */
 .card-title {
   font-family: var(--font-heading);

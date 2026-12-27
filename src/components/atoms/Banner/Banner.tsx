@@ -3,7 +3,7 @@ import "./banner.scss";
 
 interface BannerProps {
   children: ReactNode;
-  variant?: "danger";
+  variant?: "danger" | "neutral";
 }
 export const Banner = ({ children, variant }: BannerProps) => {
   return (
