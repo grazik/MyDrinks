@@ -3,10 +3,6 @@
   padding-bottom: .5rem;
   text-decoration: none;
 
-  &:hover {
-    --image-zoom: 1.1;
-  }
-
   .event-card__image {
     aspect-ratio: 16/9;
     border-radius: 12px;
