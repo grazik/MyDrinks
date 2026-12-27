@@ -1,6 +1,10 @@
 .drink-card {
   width: 100%;
 
+  &:hover {
+    --image-zoom: 1.1;
+  }
+
   .drink-card__image {
     aspect-ratio: 3/4;
     border-radius: 12px;

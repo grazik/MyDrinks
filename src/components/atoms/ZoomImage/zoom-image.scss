@@ -1,3 +1,5 @@
+// A card can set --image-zoom on its own hover, to zoom from an area larger
+// than the photo or by a different amount.
 .zoom-image {
   position: relative;
   overflow: hidden;
@@ -8,11 +10,12 @@
     // Inherited so a card can set both on its own class.
     max-height: inherit;
     object-fit: inherit;
+    transform: scale(var(--image-zoom, 1));
     transition: transform 0.3s ease-in-out;
+  }
 
-    a:hover &,
-    article:hover & {
-      transform: scale(1.1);
-    }
+  // MUST stay a fallback: setting --image-zoom here would override the card's.
+  &:hover &__image {
+    transform: scale(var(--image-zoom, 1.1));
   }
 }

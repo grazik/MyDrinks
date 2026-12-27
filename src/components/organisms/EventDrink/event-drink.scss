@@ -41,5 +41,9 @@
     align-items: flex-start;
     gap: 12px;
     text-decoration: none;
+
+    &:hover {
+      --image-zoom: 1.1;
+    }
   }
 }
