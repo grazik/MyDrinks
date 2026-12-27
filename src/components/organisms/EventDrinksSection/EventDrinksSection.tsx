@@ -1,4 +1,5 @@
 import { Drink } from "@prisma/client";
+import { H2SectionHeading } from "@/src/components/atoms/SectionHeading/SectionHeading";
 import { EventDrink } from "../EventDrink/EventDrink";
 import "./event-drinks-section.scss";
 
@@ -10,7 +11,7 @@ export const EventDrinksSection = ({
 }: EventDrinksSectionProps) => {
   return (
     <section className="event-drinks-section">
-      <h2 className="section-heading mt-4">{heading}</h2>
+      <H2SectionHeading>{heading}</H2SectionHeading>
       <div className="event-drinks">
         {drinks.map((drink) => (
           <EventDrink drink={drink} key={drink.id} />
