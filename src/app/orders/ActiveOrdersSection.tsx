@@ -1,7 +1,7 @@
 import { type Event } from "@prisma/client";
 import { getMyOrdersForEvent } from "@/dal/orders";
 import { ActiveOrdersSectionClient } from "@/src/app/orders/ActiveOrdersSectionClient";
-import { BarClosed } from "@/src/app/orders/BarClosed";
+import { BarClosedScreen } from "@/src/app/orders/BarClosedScreen";
 import { BarClosedBanner } from "@/src/components/molecules/BarClosedBanner/BarClosedBanner";
 
 import "./active-orders-section.scss";
@@ -27,7 +27,7 @@ export const ActiveOrdersSection = async ({
             <BarClosedBanner suggestion="Your past orders are below." />
           </div>
         ) : (
-          <BarClosed />
+          <BarClosedScreen />
         )
       }
     />
