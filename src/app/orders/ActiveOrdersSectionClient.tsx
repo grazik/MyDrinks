@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo, ReactNode } from "react";
+import { useState, useMemo, useEffect, useRef, ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { type OrderWithDrinkWithIngredients } from "@/src/types/order.types";
 import { type Event } from "@prisma/client";
 
@@ -33,6 +34,20 @@ export const ActiveOrdersSectionClient = ({
 }: ActiveOrdersSectionClientProps) => {
   const [activeEvent, setActiveEvent] = useState(initialEvent);
   const [userOrders, setUserOrders] = useState(initialOrders || []);
+
+  const router = useRouter();
+  const isBarOpen = activeEvent !== null;
+  const wasBarOpenRef = useRef(isBarOpen);
+
+  // The event that just ended belongs to the server-rendered past orders now.
+  // Not done on BAR_CLOSED itself: that also arrives on every connection made
+  // while the bar is closed.
+  useEffect(() => {
+    if (wasBarOpenRef.current && !isBarOpen) {
+      router.refresh();
+    }
+    wasBarOpenRef.current = isBarOpen;
+  }, [isBarOpen, router]);
 
   const { markUpdated, isRecentlyUpdated } =
     useRecentlyUpdated(HIGHLIGHT_DURATION_MS);

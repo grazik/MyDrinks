@@ -2,7 +2,7 @@ import { Cta } from "@/src/components/atoms/Cta/Cta";
 import { StatusScreen } from "@/src/components/atoms/StatusScreen/StatusScreen";
 import ShakerAtNight from "public/icons/shaker-at-night.svg";
 
-export const BarClosed = () => (
+export const BarClosedScreen = () => (
   <StatusScreen
     size="large"
     illustration={<ShakerAtNight />}

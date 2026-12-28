@@ -90,7 +90,7 @@ Default to no comment — a stale comment is worse than none.
 
 > These rules define the intended product behavior and must be followed
 > strictly when implementing any ordering or event-related UI.
-> Most are implemented; still missing is **Past Orders** on `/orders`.
+> All of them are implemented.
 
 ### Ordering System
 
@@ -120,10 +120,18 @@ cart or basket — users place immediate "Quick Orders" only.
 - Cancellation requires a confirmation step styled in Cherry Red (`#D20A2E`).
 
 **Past Orders (digital receipt):**
-- Grouped by past events; cards are compact and read-only.
-- No real-time status bars, no "Re-order" button.
-- The entire card is clickable and navigates to the drink's PDP.
-- Cards keep the Virgin / Mocktail tags of active orders.
+- Grouped by past events (`Event.status` is `COMPLETED`), latest first. Each
+  event is a collapsible strip with its photo, date and number of drinks.
+- When the bar is closed the latest event starts open; when it is open they all
+  start closed, so live orders stay in focus.
+- Only served (`COMPLETED`) orders are listed. When an event is completed, a
+  database trigger completes its `READY` orders and cancels the `PENDING` and
+  `MIXING` ones.
+- Drinks are compact and read-only: no real-time status bars, no "Re-order"
+  button.
+- The entire drink row is clickable and navigates to the drink's PDP.
+- Rows keep the Virgin / Mocktail tags of active orders.
+- Hidden when the guest has no past orders.
 
 ### Events Tab
 
@@ -146,8 +154,8 @@ Events are grouped by `Event.status`, never by date:
 When no event is active, the app functions as a recipe catalog only:
 - On the "Events" tab, a slim "bar is closed" banner takes the active event's
   place under "Tonight" and points to the sections below it.
-- On the `/orders` page, where there is nothing else to see, show the full
-  bar-closed empty state.
+- On the `/orders` page, show the full bar-closed empty state, or the slim
+  banner when the guest has past orders to show below it.
 - Never show Quick Order UI in this state anywhere in the app.
 
 ### Mocktails & Virgin Orders

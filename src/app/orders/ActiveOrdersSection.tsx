@@ -1,14 +1,16 @@
 import { type Event } from "@prisma/client";
 import { getMyOrdersForEvent } from "@/dal/orders";
 import { ActiveOrdersSectionClient } from "@/src/app/orders/ActiveOrdersSectionClient";
-import { BarClosed } from "@/src/app/orders/BarClosed";
+import { NoEventSection } from "@/src/app/orders/NoEventSection";
 
 type ActiveOrdersSectionProps = {
   event: Event | null;
+  hasPastOrders: boolean;
 };
 
 export const ActiveOrdersSection = async ({
   event,
+  hasPastOrders,
 }: ActiveOrdersSectionProps) => {
   const userOrders = event && (await getMyOrdersForEvent(event.id));
 
@@ -16,7 +18,7 @@ export const ActiveOrdersSection = async ({
     <ActiveOrdersSectionClient
       initialOrders={userOrders}
       initialEvent={event}
-      noEventSection={<BarClosed />}
+      noEventSection={<NoEventSection hasPastOrders={hasPastOrders} />}
     />
   );
 };
