@@ -4,6 +4,7 @@ import {
   getUpcomingEvents,
 } from "@/db/getEvent";
 import { EventsSection } from "@/src/app/events/EventsSection";
+import { getBarClosedSuggestion } from "@/src/app/events/getBarClosedSuggestion";
 import { ActiveEventCard } from "@/src/components/molecules/ActiveEventCard/ActiveEventCard";
 import { BarClosedBanner } from "@/src/components/molecules/BarClosedBanner/BarClosedBanner";
 import { EventsGrid } from "@/src/components/organisms/EventsGrid/EventsGrid";
@@ -34,8 +35,10 @@ export default async function Events() {
             <ActiveEventCard event={activeEvent} />
           ) : (
             <BarClosedBanner
-              hasUpcomingEvents={hasUpcomingEvents}
-              hasPastEvents={hasPastEvents}
+              suggestion={getBarClosedSuggestion({
+                hasUpcomingEvents,
+                hasPastEvents,
+              })}
             />
           )}
         </EventsSection>

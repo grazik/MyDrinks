@@ -1,0 +1,99 @@
+@use "/src/styles/breakpoints";
+
+.past-event-orders {
+  background-color: var(--color-surface-base);
+  border: 1px solid var(--color-light-border);
+  border-radius: 12px;
+  overflow: hidden;
+
+  // The browser wraps both parts in an internal element that `*` can't match,
+  // so the global `box-sizing: inherit` would hand them content-box.
+  &__summary,
+  &__content {
+    box-sizing: border-box;
+  }
+
+  &__summary {
+    display: grid;
+    min-height: 96px;
+    cursor: pointer;
+
+    // Safari ignores `list-style` here and draws its own arrow.
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      --image-zoom: 1.1;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  // On the header because the photo would cover an outline on the summary.
+  &__summary:focus-visible &__header {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: -2px;
+    border-radius: 12px;
+  }
+
+  &__image,
+  &__header {
+    grid-area: 1 / 1;
+  }
+
+  &__image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.9),
+      rgba(0, 0, 0, 0.75) 50%,
+      rgba(0, 0, 0, 0.4)
+    );
+  }
+
+  &__header {
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+    padding: 12px 16px;
+    overflow-wrap: anywhere;
+
+    @include breakpoints.from-tablet-landscape {
+      padding-inline: 24px;
+    }
+  }
+
+  &__details {
+    color: var(--color-text-light);
+  }
+
+  &__arrow {
+    flex: none;
+    box-sizing: content-box;
+    padding: 6px;
+    border-radius: 50%;
+    color: var(--color-text-light);
+    background-color: rgba(0, 0, 0, 0.7);
+    transition: transform 0.3s ease-in-out;
+  }
+
+  &[open] &__arrow {
+    transform: rotate(180deg);
+  }
+
+  &__content {
+    padding: 16px;
+
+    @include breakpoints.from-tablet-landscape {
+      padding: 24px;
+    }
+  }
+}

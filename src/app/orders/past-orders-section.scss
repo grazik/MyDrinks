@@ -1,0 +1,12 @@
+.past-orders-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-block: 48px;
+
+  &__events {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
