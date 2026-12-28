@@ -124,8 +124,9 @@ cart or basket — users place immediate "Quick Orders" only.
   event is a collapsible strip with its photo, date and number of drinks.
 - When the bar is closed the latest event starts open; when it is open they all
   start closed, so live orders stay in focus.
-- Only served (`COMPLETED`) orders are listed. Nothing closes unfinished orders
-  when an event ends, so other statuses would stay unfinished forever.
+- Only served (`COMPLETED`) orders are listed. When an event is completed, a
+  database trigger completes its `READY` orders and cancels the `PENDING` and
+  `MIXING` ones.
 - Drinks are compact and read-only: no real-time status bars, no "Re-order"
   button.
 - The entire drink row is clickable and navigates to the drink's PDP.

@@ -60,8 +60,6 @@ export const getAllOrdersForEvent = async (eventId: string) => {
 };
 
 export const getPastEventsWithUserOrders = (userId: string) => {
-  // Only served drinks: nothing closes unfinished orders when an event ends,
-  // so any other status would stay "Pending" or "Mixing" forever.
   const servedToUser = {
     userId,
     status: "COMPLETED",
