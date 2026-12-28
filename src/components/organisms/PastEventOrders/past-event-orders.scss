@@ -5,13 +5,6 @@
   border-radius: 12px;
   overflow: hidden;
 
-  // The browser wraps both parts in an internal element that `*` can't match,
-  // so the global `box-sizing: inherit` would hand them content-box.
-  &__summary,
-  &__content {
-    box-sizing: border-box;
-  }
-
   &__summary {
     display: grid;
     min-height: 96px;
