@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef, ReactNode } from "react";
+import { useState, useMemo, useRef, startTransition, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { type OrderWithDrinkWithIngredients } from "@/src/types/order.types";
 import { type Event } from "@prisma/client";
@@ -36,18 +36,7 @@ export const ActiveOrdersSectionClient = ({
   const [userOrders, setUserOrders] = useState(initialOrders || []);
 
   const router = useRouter();
-  const isBarOpen = activeEvent !== null;
-  const wasBarOpenRef = useRef(isBarOpen);
-
-  // The event that just ended belongs to the server-rendered past orders now.
-  // Not done on BAR_CLOSED itself: that also arrives on every connection made
-  // while the bar is closed.
-  useEffect(() => {
-    if (wasBarOpenRef.current && !isBarOpen) {
-      router.refresh();
-    }
-    wasBarOpenRef.current = isBarOpen;
-  }, [isBarOpen, router]);
+  const isBarOpenRef = useRef(initialEvent !== null);
 
   const { markUpdated, isRecentlyUpdated } =
     useRecentlyUpdated(HIGHLIGHT_DURATION_MS);
@@ -75,12 +64,24 @@ export const ActiveOrdersSectionClient = ({
         );
       },
       [BarEvent.BAR_CLOSED]: () => {
-        setActiveEvent(null);
-        setUserOrders([]);
+        // Also sent on every connection made while the bar is closed.
+        if (!isBarOpenRef.current) return;
+        isBarOpenRef.current = false;
+
+        // One transition, so the live orders stay on screen until the server
+        // has rendered them as past orders.
+        startTransition(() => {
+          router.refresh();
+          setActiveEvent(null);
+          setUserOrders([]);
+        });
       },
-      [BarEvent.BAR_OPENED]: (payload) => setActiveEvent(payload),
+      [BarEvent.BAR_OPENED]: (payload) => {
+        isBarOpenRef.current = true;
+        setActiveEvent(payload);
+      },
     }),
-    [markUpdated],
+    [markUpdated, router],
   );
 
   useSse("/api/sse/my-orders/", sseHandlers);
