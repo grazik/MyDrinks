@@ -3,12 +3,13 @@
 import { z } from "zod";
 import { OrderStatus } from "@prisma/client";
 import { getOrderById } from "@/db/getOrders";
-import { setOrderStatus } from "@/db/updateOrder";
+import { transitionOrderStatus } from "@/db/updateOrder";
 import { getUserDto } from "@/lib/auth/getUserDto";
 import { ORDER_ERRORS } from "@/src/constants/order";
+import { getOrderConflict } from "@/src/utils/orders/getOrderConflict";
 import type { ActionResult } from "@/src/types/generic.types";
 
-/** Customer self-service cancellation. Bartenders cancel via updateOrderStatus(id, CANCELLED). */
+/** Customer self-service cancellation. Bartenders cancel via updateOrderStatus. */
 export const cancelOwnOrder = async (
   orderId: string,
 ): Promise<ActionResult> => {
@@ -30,11 +31,11 @@ export const cancelOwnOrder = async (
     return { ok: false, message: ORDER_ERRORS.notFound };
   }
 
-  if (order.status !== OrderStatus.PENDING) {
-    return { ok: false, message: ORDER_ERRORS.notCancellable };
-  }
+  const isCancelled = await transitionOrderStatus({
+    orderId: order.id,
+    from: OrderStatus.PENDING,
+    to: OrderStatus.CANCELLED,
+  });
 
-  await setOrderStatus(order.id, OrderStatus.CANCELLED);
-
-  return { ok: true };
+  return isCancelled ? { ok: true } : getOrderConflict(order.id);
 };

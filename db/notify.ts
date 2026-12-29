@@ -11,15 +11,19 @@ export const notify = <T>({
 }: {
   operation: (tx: Prisma.TransactionClient) => Promise<T>;
   channels: readonly Channel[];
-  getPayload: (result: T) => OrderEvent;
+  /** Return null to broadcast nothing, e.g. when the operation changed no rows. */
+  getPayload: (result: T) => OrderEvent | null;
   type: NotifyEvent;
 }): Promise<T> =>
   prisma.$transaction(async (tx) => {
     const result = await operation(tx);
-    const serialized = JSON.stringify({
-      notifyType: type,
-      data: getPayload(result),
-    });
+    const data = getPayload(result);
+
+    if (!data) {
+      return result;
+    }
+
+    const serialized = JSON.stringify({ notifyType: type, data });
 
     for (const channel of channels) {
       await tx.$executeRaw`SELECT pg_notify(${channel}, ${serialized})`;
