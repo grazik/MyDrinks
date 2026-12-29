@@ -1,0 +1,43 @@
+name: checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.13.0 # Same as the Dockerfile
+          cache: npm
+
+      - run: npm ci
+
+      - id: generate
+        run: npx prisma generate
+
+      - name: Type check
+        run: npm run typecheck
+
+      # Lint and tests run even if an earlier check failed, so one push shows
+      # every problem.
+      - name: Lint
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        run: npm run lint
+
+      - name: Test
+        if: ${{ !cancelled() && steps.generate.outcome == 'success' }}
+        run: npm test
