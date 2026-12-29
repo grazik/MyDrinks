@@ -17,7 +17,7 @@ export const ActiveOrdersSection = async ({
   return (
     <ActiveOrdersSectionClient
       initialOrders={userOrders}
-      initialEvent={event}
+      event={event}
       noEventSection={<NoEventSection hasPastOrders={hasPastOrders} />}
     />
   );
