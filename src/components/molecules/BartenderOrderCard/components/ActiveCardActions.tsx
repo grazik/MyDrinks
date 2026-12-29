@@ -1,10 +1,9 @@
 "use client";
-import { MouseEvent, useState, useTransition } from "react";
+import { MouseEvent, use, useState, useTransition } from "react";
 import { OrderStatus } from "@prisma/client";
 import { Cta } from "@/src/components/atoms/Cta/Cta";
 import { Spinner } from "@/src/components/atoms/Spinner/Spinner";
-import { Toast } from "@/src/components/atoms/Toast/Toast";
-import { useToast } from "@/src/hooks/useToast";
+import { toastContext } from "@/src/contexts/ToastContext/toastContext";
 import { updateOrderStatus } from "@/src/actions/updateOrderStatus";
 import { ALLOWED_TRANSITIONS } from "@/src/constants/order";
 
@@ -53,7 +52,7 @@ export const ActiveCardActions = ({
   orderId,
   status,
 }: ActiveCardActionsProps) => {
-  const { toastProps, showToast } = useToast();
+  const { showToast } = use(toastContext);
   const [pendingStatus, setPendingStatus] = useState<OrderStatus | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -61,7 +60,11 @@ export const ActiveCardActions = ({
     setPendingStatus(nextStatus);
 
     startTransition(async () => {
-      const result = await updateOrderStatus(orderId, nextStatus);
+      const result = await updateOrderStatus({
+        orderId,
+        from: status,
+        to: nextStatus,
+      });
 
       if (!result.ok) {
         showToast(result.message);
@@ -80,7 +83,6 @@ export const ActiveCardActions = ({
 
   return (
     <>
-      <Toast {...toastProps} />
       <div className="bartender-order-card__actions">
         {targets.map((target) => {
           const meta = TRANSITION_META[target];

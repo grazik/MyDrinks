@@ -4,14 +4,26 @@ import { OrderStatus } from "@prisma/client";
 import { getUserDto } from "@/lib/auth/getUserDto";
 import { isStaff } from "@/lib/auth/roles";
 import { ORDER_ERRORS, ALLOWED_TRANSITIONS } from "@/src/constants/order";
-import { getOrderById } from "@/db/getOrders";
 import z from "zod";
-import { setOrderStatus } from "@/db/updateOrder";
+import { transitionOrderStatus } from "@/db/updateOrder";
+import { getOrderConflict } from "@/src/utils/orders/getOrderConflict";
 import type { ActionResult } from "@/src/types/generic.types";
 
+type UpdateOrderStatusInput = {
+  orderId: string;
+  /** The status the bartender saw when they acted, so a stale screen can't override a newer change. */
+  from: OrderStatus;
+  to: OrderStatus;
+};
+
+const updateOrderStatusSchema = z.object({
+  orderId: z.uuid(),
+  from: z.enum(OrderStatus),
+  to: z.enum(OrderStatus),
+});
+
 export const updateOrderStatus = async (
-  orderId: string,
-  orderStatus: OrderStatus,
+  input: UpdateOrderStatusInput,
 ): Promise<ActionResult> => {
   const user = await getUserDto();
 
@@ -19,24 +31,19 @@ export const updateOrderStatus = async (
     return { ok: false, message: ORDER_ERRORS.forbidden };
   }
 
-  const parsedId = z.uuid().safeParse(orderId);
-  const parsedStatus = z.enum(OrderStatus).safeParse(orderStatus);
+  const parsedInput = updateOrderStatusSchema.safeParse(input);
 
-  if (!parsedId.success || !parsedStatus.success) {
+  if (!parsedInput.success) {
     return { ok: false, message: ORDER_ERRORS.invalidData };
   }
 
-  const order = await getOrderById(parsedId.data);
+  const { orderId, from, to } = parsedInput.data;
 
-  if (!order) {
-    return { ok: false, message: ORDER_ERRORS.notFound };
-  }
-
-  if (!ALLOWED_TRANSITIONS[order.status].includes(parsedStatus.data)) {
+  if (!ALLOWED_TRANSITIONS[from].includes(to)) {
     return { ok: false, message: ORDER_ERRORS.invalidTransition };
   }
 
-  await setOrderStatus(order.id, parsedStatus.data);
+  const isUpdated = await transitionOrderStatus({ orderId, from, to });
 
-  return { ok: true };
+  return isUpdated ? { ok: true } : getOrderConflict(orderId);
 };

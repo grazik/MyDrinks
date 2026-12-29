@@ -1,14 +1,14 @@
 import { OrderStatus, UserRole } from "@prisma/client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getOrderById } from "@/db/getOrders";
-import { setOrderStatus } from "@/db/updateOrder";
+import { transitionOrderStatus } from "@/db/updateOrder";
 import { getUserDto } from "@/lib/auth/getUserDto";
 import { cancelOwnOrder } from "@/src/actions/cancelOwnOrder";
 import { updateOrderStatus } from "@/src/actions/updateOrderStatus";
-import { ORDER_ERRORS } from "@/src/constants/order";
+import { ORDER_CONFLICT_MESSAGES, ORDER_ERRORS } from "@/src/constants/order";
 
 vi.mock("@/db/getOrders", () => ({ getOrderById: vi.fn() }));
-vi.mock("@/db/updateOrder", () => ({ setOrderStatus: vi.fn() }));
+vi.mock("@/db/updateOrder", () => ({ transitionOrderStatus: vi.fn() }));
 vi.mock("@/lib/auth/getUserDto", () => ({ getUserDto: vi.fn() }));
 
 const ORDER_ID = "3f0e8a52-6c1d-4b7e-9a35-2d8c4f6b1e90";
@@ -63,10 +63,16 @@ describe("updateOrderStatus", () => {
     "lets a bartender move $from to $to",
     async ({ from, to }) => {
       signInAs("BARTENDER");
-      mockOrder(from);
+      vi.mocked(transitionOrderStatus).mockResolvedValue(true);
 
-      expect(await updateOrderStatus(ORDER_ID, to)).toEqual({ ok: true });
-      expect(setOrderStatus).toHaveBeenCalledExactlyOnceWith(ORDER_ID, to);
+      expect(await updateOrderStatus({ orderId: ORDER_ID, from, to })).toEqual({
+        ok: true,
+      });
+      expect(transitionOrderStatus).toHaveBeenCalledExactlyOnceWith({
+        orderId: ORDER_ID,
+        from,
+        to,
+      });
     },
   );
 
@@ -74,32 +80,56 @@ describe("updateOrderStatus", () => {
     "refuses to move $from to $to",
     async ({ from, to }) => {
       signInAs("BARTENDER");
-      mockOrder(from);
 
-      expect(await updateOrderStatus(ORDER_ID, to)).toEqual({
+      expect(await updateOrderStatus({ orderId: ORDER_ID, from, to })).toEqual({
         ok: false,
         message: ORDER_ERRORS.invalidTransition,
       });
-      expect(setOrderStatus).not.toHaveBeenCalled();
+      expect(transitionOrderStatus).not.toHaveBeenCalled();
     },
   );
 
+  it("tells the bartender the current status when the order has moved on", async () => {
+    signInAs("BARTENDER");
+    vi.mocked(transitionOrderStatus).mockResolvedValue(false);
+    mockOrder("CANCELLED");
+
+    expect(
+      await updateOrderStatus({
+        orderId: ORDER_ID,
+        from: "PENDING",
+        to: "MIXING",
+      }),
+    ).toEqual({ ok: false, message: ORDER_CONFLICT_MESSAGES.CANCELLED });
+  });
+
   it("lets an admin update an order", async () => {
     signInAs("ADMIN");
-    mockOrder("PENDING");
+    vi.mocked(transitionOrderStatus).mockResolvedValue(true);
 
-    expect(await updateOrderStatus(ORDER_ID, "MIXING")).toEqual({ ok: true });
+    expect(
+      await updateOrderStatus({
+        orderId: ORDER_ID,
+        from: "PENDING",
+        to: "MIXING",
+      }),
+    ).toEqual({ ok: true });
   });
 
   it("refuses a customer, even on their own order", async () => {
     signInAs("CUSTOMER", GUEST_ID);
-    mockOrder("PENDING");
 
-    expect(await updateOrderStatus(ORDER_ID, "MIXING")).toEqual({
+    expect(
+      await updateOrderStatus({
+        orderId: ORDER_ID,
+        from: "PENDING",
+        to: "MIXING",
+      }),
+    ).toEqual({
       ok: false,
       message: ORDER_ERRORS.forbidden,
     });
-    expect(setOrderStatus).not.toHaveBeenCalled();
+    expect(transitionOrderStatus).not.toHaveBeenCalled();
   });
 });
 
@@ -107,12 +137,14 @@ describe("cancelOwnOrder", () => {
   it("cancels the guest's own pending order", async () => {
     signInAs("CUSTOMER", GUEST_ID);
     mockOrder("PENDING");
+    vi.mocked(transitionOrderStatus).mockResolvedValue(true);
 
     expect(await cancelOwnOrder(ORDER_ID)).toEqual({ ok: true });
-    expect(setOrderStatus).toHaveBeenCalledExactlyOnceWith(
-      ORDER_ID,
-      "CANCELLED",
-    );
+    expect(transitionOrderStatus).toHaveBeenCalledExactlyOnceWith({
+      orderId: ORDER_ID,
+      from: "PENDING",
+      to: "CANCELLED",
+    });
   });
 
   it.each(STATUSES.filter((status) => status !== "PENDING"))(
@@ -120,12 +152,15 @@ describe("cancelOwnOrder", () => {
     async (status) => {
       signInAs("CUSTOMER", GUEST_ID);
       mockOrder(status);
+      vi.mocked(transitionOrderStatus).mockResolvedValue(false);
 
       expect(await cancelOwnOrder(ORDER_ID)).toEqual({
         ok: false,
-        message: ORDER_ERRORS.notCancellable,
+        message: ORDER_CONFLICT_MESSAGES[status],
       });
-      expect(setOrderStatus).not.toHaveBeenCalled();
+      expect(transitionOrderStatus).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ from: "PENDING" }),
+      );
     },
   );
 
@@ -137,6 +172,6 @@ describe("cancelOwnOrder", () => {
       ok: false,
       message: ORDER_ERRORS.notFound,
     });
-    expect(setOrderStatus).not.toHaveBeenCalled();
+    expect(transitionOrderStatus).not.toHaveBeenCalled();
   });
 });

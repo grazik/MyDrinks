@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 type ToastVariant = "success" | "error";
 
+export type ShowToast = (message: string, variant?: ToastVariant) => void;
+
 type ToastState = {
   message: string;
   visible: boolean;
