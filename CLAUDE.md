@@ -8,6 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev        # Start development server
 npm run build      # Build for production
 npm run lint       # Run ESLint
+npm run typecheck  # Type check without emitting
+npm test           # Run the Vitest suite once (npx vitest for watch mode)
 npx prisma migrate dev --name <change>   # Create + apply a migration from schema.prisma edits
 npx prisma migrate deploy                # Apply pending migrations (prod / CI; never generates)
 npx prisma migrate status                # Show applied vs pending migrations
@@ -15,7 +17,12 @@ npx prisma db seed       # Seed the database (via tsx prisma/seed.ts)
 npx prisma studio        # Open Prisma Studio GUI
 ```
 
-No test suite is configured in this project.
+Tests are Vitest files named `*.test.ts`, next to the code they cover. They must
+never reach a real database: mock the `db/` helpers. `vitest.config.mts` points
+`DATABASE_URL` at an unreachable address as a safety net.
+
+Every pull request runs type check, lint and tests (`.github/workflows/checks.yml`).
+Pushes to `main` build and deploy (`build.yml`).
 
 Never use `prisma db push`: the schema is migration-managed (`prisma/migrations/`).
 Triggers and functions live in migrations too; Prisma does not diff them, so a
