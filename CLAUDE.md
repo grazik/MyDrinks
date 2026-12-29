@@ -150,6 +150,9 @@ Events are grouped by `Event.status`, never by date:
 | Coming up | `UPCOMING` | soonest first |
 | Past events | `COMPLETED` | latest first |
 
+- At most one event is `ACTIVE`, enforced by the `Event_single_active_key` partial
+  unique index. Prisma can't express it, so it is not in `schema.prisma`. To switch
+  events, complete the current one before activating the next.
 - "Tonight" always shows; the other sections are hidden when empty.
 - `DRAFT` events are never shown to guests: not listed, and their direct link is a 404.
 - Past events keep full-colour photos. Greyscale means a cancelled order, and
