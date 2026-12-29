@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { use, useState, useTransition } from "react";
 import { Cta } from "@/src/components/atoms/Cta/Cta";
 import { Spinner } from "@/src/components/atoms/Spinner/Spinner";
-import { Toast } from "@/src/components/atoms/Toast/Toast";
-import { useToast } from "@/src/hooks/useToast";
+import { toastContext } from "@/src/contexts/ToastContext/toastContext";
 import { cancelOwnOrder } from "@/src/actions/cancelOwnOrder";
 
 type CancelOrderProps = {
@@ -13,7 +12,7 @@ type CancelOrderProps = {
 
 export const CancelOrder = ({ orderId }: CancelOrderProps) => {
   const [isConfirming, setIsConfirming] = useState(false);
-  const { toastProps, showToast } = useToast();
+  const { showToast } = use(toastContext);
   const [isPending, startTransition] = useTransition();
 
   const handleConfirm = () => {
@@ -29,7 +28,6 @@ export const CancelOrder = ({ orderId }: CancelOrderProps) => {
 
   return (
     <>
-      <Toast {...toastProps} />
       {isConfirming ? (
         <>
           <Cta

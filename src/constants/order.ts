@@ -7,9 +7,17 @@ export const ORDER_ERRORS = {
   noDrinkInActiveEvent: "This drink isn't on tonight's menu.",
   virginNotAvailable: "This drink can't be made virgin.",
   notFound: "We couldn't find that order.",
-  notCancellable: "This order can no longer be cancelled.",
   forbidden: "You don't have permission to update this order.",
   invalidTransition: "That status change isn't allowed for this order.",
+};
+
+/** Shown to whoever's update lost to someone else's, keyed by the status the order is in now. */
+export const ORDER_CONFLICT_MESSAGES: Record<OrderStatus, string> = {
+  [OrderStatus.PENDING]: "This order just changed. Please try again.",
+  [OrderStatus.MIXING]: "This order is already being mixed.",
+  [OrderStatus.READY]: "This order is already ready.",
+  [OrderStatus.COMPLETED]: "This order was already served.",
+  [OrderStatus.CANCELLED]: "This order was already cancelled.",
 };
 
 /** Legal status transitions per current status — the authoritative order state machine. The server guards every status write against it; the bartender UI is the intended consumer too. Exhaustive `Record` so adding an `OrderStatus` forces an entry here. */
