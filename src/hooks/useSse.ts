@@ -15,21 +15,14 @@ export const useSse = (path: string, handlers: SseHandlers) => {
   useEffect(() => {
     const source = new EventSource(path);
 
-    const attachedHandlers = Object.entries(handlersRef.current).map(
-      ([name, handler]) => {
-        const listener = (event: MessageEvent<string>) =>
-          (handler as (data: unknown) => void)(parseSseData(event.data));
-
-        source.addEventListener(name, listener);
-        return [name, listener] as const;
-      },
-    );
-
-    return () => {
-      attachedHandlers.forEach(([name, listener]) => {
-        source.removeEventListener(name, listener);
+    Object.values(BarEvent).forEach((name) => {
+      source.addEventListener(name, (event: MessageEvent<string>) => {
+        const handler = handlersRef.current[name] as
+          ((data: unknown) => void) | undefined;
+        handler?.(parseSseData(event.data));
       });
-      source.close();
-    };
+    });
+
+    return () => source.close();
   }, [path]);
 };

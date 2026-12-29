@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef, ReactNode } from "react";
+import { useState, useMemo, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { type OrderWithDrinkWithIngredients } from "@/src/types/order.types";
 import { type Event } from "@prisma/client";
@@ -23,31 +23,18 @@ const HIGHLIGHT_DURATION_MS = 2000;
 
 interface ActiveOrdersSectionClientProps {
   initialOrders: OrderWithDrinkWithIngredients[] | null;
-  initialEvent: Event | null;
+  event: Event | null;
   noEventSection: ReactNode;
 }
 
 export const ActiveOrdersSectionClient = ({
   initialOrders,
-  initialEvent,
+  event,
   noEventSection,
 }: ActiveOrdersSectionClientProps) => {
-  const [activeEvent, setActiveEvent] = useState(initialEvent);
   const [userOrders, setUserOrders] = useState(initialOrders || []);
 
   const router = useRouter();
-  const isBarOpen = activeEvent !== null;
-  const wasBarOpenRef = useRef(isBarOpen);
-
-  // The event that just ended belongs to the server-rendered past orders now.
-  // Not done on BAR_CLOSED itself: that also arrives on every connection made
-  // while the bar is closed.
-  useEffect(() => {
-    if (wasBarOpenRef.current && !isBarOpen) {
-      router.refresh();
-    }
-    wasBarOpenRef.current = isBarOpen;
-  }, [isBarOpen, router]);
 
   const { markUpdated, isRecentlyUpdated } =
     useRecentlyUpdated(HIGHLIGHT_DURATION_MS);
@@ -74,18 +61,21 @@ export const ActiveOrdersSectionClient = ({
           ),
         );
       },
+      // Both bar events are also sent on every connection, so refresh only when
+      // they disagree with what the server rendered.
       [BarEvent.BAR_CLOSED]: () => {
-        setActiveEvent(null);
-        setUserOrders([]);
+        if (event) router.refresh();
       },
-      [BarEvent.BAR_OPENED]: (payload) => setActiveEvent(payload),
+      [BarEvent.BAR_OPENED]: (payload) => {
+        if (payload.id !== event?.id) router.refresh();
+      },
     }),
-    [markUpdated],
+    [event, markUpdated, router],
   );
 
   useSse("/api/sse/my-orders/", sseHandlers);
 
-  if (!activeEvent) {
+  if (!event) {
     return noEventSection;
   }
 
@@ -93,10 +83,10 @@ export const ActiveOrdersSectionClient = ({
     <section className="active-orders-section">
       <div className="active-orders-section__header">
         <p className="eyebrow-text">Bar is open</p>
-        <H2SectionHeading>{activeEvent.title}</H2SectionHeading>
+        <H2SectionHeading>{event.title}</H2SectionHeading>
       </div>
       {sortedOrders.length === 0 ? (
-        <NoOrdersYet eventSlug={activeEvent.slug} />
+        <NoOrdersYet eventSlug={event.slug} />
       ) : (
         <OrdersGrid>
           {sortedOrders.map((order) => (
