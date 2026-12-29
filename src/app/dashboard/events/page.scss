@@ -1,0 +1,11 @@
+.manage-events {
+  gap: 40px;
+
+  .events-section {
+    margin-bottom: 0;
+  }
+
+  &__note {
+    color: var(--color-text-muted);
+  }
+}

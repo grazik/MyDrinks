@@ -62,6 +62,20 @@ export const getPastEvents = () =>
     },
   });
 
+/** Includes DRAFT events, so staff only. */
+export const getManageableEvents = () =>
+  prisma.event.findMany({
+    where: {
+      status: { not: "COMPLETED" },
+    },
+    include: {
+      _count: { select: { eventDrink: true } },
+    },
+    orderBy: {
+      eventDate: "asc",
+    },
+  });
+
 export const getEventWithDrinksBySlug = async (slug: string) => {
   const event = await prisma.event.findUnique({
     where: {

@@ -149,6 +149,18 @@ Events are grouped by `Event.status`, never by date:
   past menus stay open for recipes.
 - The event page is headed "Tonight's menu" only for the active event, "Menu" otherwise.
 
+### Managing Events (Staff)
+
+`/dashboard/events` lets staff (`BARTENDER`, `ADMIN`) open and close events.
+
+- **At most one event is `ACTIVE`**, enforced by the `Event_single_active_key`
+  partial unique index. Prisma can't express it, so it is not in `schema.prisma`.
+- Opening moves `UPCOMING` or `DRAFT` to `ACTIVE`; closing moves `ACTIVE` to
+  `COMPLETED`. A completed event is never reopened: its orders are already settled.
+- Opening never closes another event, because closing cancels its open orders.
+  Staff close the current one first.
+- Both need a confirmation step; closing is styled in Cherry Red.
+
 ### Empty States (No Active Event)
 
 When no event is active, the app functions as a recipe catalog only:

@@ -1,0 +1,31 @@
+@use '/src/styles/breakpoints';
+
+.event-status-action {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  @include breakpoints.from-tablet-landscape {
+    align-items: flex-end;
+    max-width: 340px;
+  }
+
+  &__confirmation {
+    color: var(--color-text-light);
+    line-height: 1.4;
+
+    @include breakpoints.from-tablet-landscape {
+      text-align: right;
+    }
+  }
+
+  &__buttons {
+    display: flex;
+    gap: 12px;
+
+    > * {
+      flex: 1;
+      white-space: nowrap;
+    }
+  }
+}

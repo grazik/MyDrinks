@@ -1,0 +1,8 @@
+.staff-nav {
+  border-bottom: 1px solid var(--color-light-border);
+
+  &__items {
+    display: flex;
+    gap: 32px;
+  }
+}
