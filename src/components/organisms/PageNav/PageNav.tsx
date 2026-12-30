@@ -1,5 +1,6 @@
 import { ContentBand } from "@/src/components/atoms/ContentBand/ContentBand";
 import { NavElement } from "@/src/components/molecules/NavElement/NavElement";
+import { FAVORITES_ROUTE } from "@/src/constants/favorite";
 
 import "./page-nav.scss";
 import { Suspense } from "react";
@@ -7,6 +8,7 @@ import { Suspense } from "react";
 const links = [
   { title: "All Drinks", link: "/" },
   { title: "Events", link: "/events" },
+  { title: "Favorites", link: FAVORITES_ROUTE },
 ];
 
 export const PageNav = () => {

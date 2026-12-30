@@ -26,6 +26,7 @@ model Drink {
   virginNote      String?
   EventDrink      EventDrink[]
   Order           Order[]
+  Favorite        Favorite[]
 }
 
 model Ingredient {
@@ -100,6 +101,17 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   Order        Order[]
+  Favorite     Favorite[]
+}
+
+model Favorite {
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  drink     Drink    @relation(fields: [drinkId], references: [id], onDelete: Cascade)
+  drinkId   String
+  createdAt DateTime @default(now())
+
+  @@id([userId, drinkId])
 }
 
 enum OrderStatus {

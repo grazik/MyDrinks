@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { Drink } from "@prisma/client";
 import "./drink-card.scss";
 import Link from "next/link";
@@ -8,9 +9,14 @@ import tokens from "@/src/styles/tokens.module.scss";
 type DrinkCardProps = {
   drink: Drink;
   isMocktail?: boolean;
+  action?: ReactNode;
 };
 
-export const DrinkCard = ({ drink, isMocktail = false }: DrinkCardProps) => {
+export const DrinkCard = ({
+  drink,
+  isMocktail = false,
+  action,
+}: DrinkCardProps) => {
   return (
     <div className={"drink-card"}>
       <Link href={drink.slug} className="drink-card__link">
@@ -33,6 +39,7 @@ export const DrinkCard = ({ drink, isMocktail = false }: DrinkCardProps) => {
         </ZoomImage>
         <p className="drink-card__title card-title">{drink.name}</p>
       </Link>
+      {action && <div className="drink-card__action">{action}</div>}
     </div>
   );
 };

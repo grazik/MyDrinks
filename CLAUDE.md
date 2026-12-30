@@ -206,6 +206,17 @@ When no event is active, the app functions as a recipe catalog only:
   banner when the guest has past orders to show below it.
 - Never show Quick Order UI in this state anywhere in the app.
 
+### Favorites
+
+- The heart is on the drink cards ("All Drinks", "Favorites") and the PDP. It
+  only saves a drink, so it follows no ordering rule and shows whether or not
+  the bar is open.
+- The heart is hidden from signed-out guests: tapping it, signing in and having
+  to tap again is confusing. The "Favorites" tab stays and leads to sign-in.
+- Saved is a filled gold heart. Never red: Cherry Red means cancelling.
+- The "Favorites" tab lists the guest's own saved drinks, latest first. Removing
+  one there takes it off the list at once.
+
 ### Mocktails & Virgin Orders
 
 A wrong "alcohol-free" serves alcohol to someone who asked for none, so every
