@@ -3,6 +3,7 @@
 @use "reset";
 @use "utils";
 @use "view-transitions";
+@use "card-glow";
 
 body {
   background-color: var(--color-background);

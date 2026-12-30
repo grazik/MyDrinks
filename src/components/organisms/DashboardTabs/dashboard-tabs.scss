@@ -1,0 +1,13 @@
+.dashboard-tabs__new-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background-color: var(--color-amber-gold);
+}
+
+// Inactive tabs are dimmed, which would hide the one that needs attention.
+.tabs-trigger:has(.dashboard-tabs__new-dot) {
+  opacity: 1;
+}

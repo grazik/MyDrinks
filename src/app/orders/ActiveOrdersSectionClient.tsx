@@ -1,13 +1,16 @@
 "use client";
 
-import { useState, useMemo, ReactNode } from "react";
+import { use, useState, useMemo, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { type OrderWithDrinkWithIngredients } from "@/src/types/order.types";
 import { type Event } from "@prisma/client";
 
 import { STATUS_ORDERING } from "@/src/constants/order";
 import { OrderCard } from "@/src/components/molecules/OrderCard/OrderCard";
-import { SseHandlers, useSse } from "@/src/hooks/useSse";
+import { type SseHandlers } from "@/src/hooks/useSse";
+import { useMyOrdersFeed } from "@/src/hooks/useMyOrdersFeed";
+import { orderAlertsContext } from "@/src/contexts/OrderAlertsContext/orderAlertsContext";
+import { ToggleSwitch } from "@/src/components/atoms/ToggleSwitch/ToggleSwitch";
 import { BarEvent } from "@/lib/sse/types";
 import { H2SectionHeading } from "@/src/components/atoms/SectionHeading/SectionHeading";
 import { OrdersGrid } from "@/src/components/organisms/OrdersGrid/OrdersGrid";
@@ -16,10 +19,6 @@ import { NoOrdersYet } from "@/src/app/orders/NoOrdersYet";
 import { withViewTransition } from "@/src/utils/viewTransition";
 
 import "./active-orders-section.scss";
-
-// Outlasts the glow's own delay + duration so the card keeps the class until
-// the animation has finished.
-const HIGHLIGHT_DURATION_MS = 2000;
 
 interface ActiveOrdersSectionClientProps {
   initialOrders: OrderWithDrinkWithIngredients[] | null;
@@ -36,8 +35,9 @@ export const ActiveOrdersSectionClient = ({
 
   const router = useRouter();
 
-  const { markUpdated, isRecentlyUpdated } =
-    useRecentlyUpdated(HIGHLIGHT_DURATION_MS);
+  const { isChimeOn, setIsChimeOn } = use(orderAlertsContext);
+
+  const { markUpdated, isRecentlyUpdated } = useRecentlyUpdated();
 
   const sortedOrders = useMemo(
     () =>
@@ -73,7 +73,7 @@ export const ActiveOrdersSectionClient = ({
     [event, markUpdated, router],
   );
 
-  useSse("/api/sse/my-orders/", sseHandlers);
+  useMyOrdersFeed(sseHandlers);
 
   if (!event) {
     return noEventSection;
@@ -85,6 +85,13 @@ export const ActiveOrdersSectionClient = ({
         <p className="eyebrow-text">Bar is open</p>
         <H2SectionHeading>{event.title}</H2SectionHeading>
       </div>
+      <ToggleSwitch
+        className="active-orders-section__chime"
+        label="Chime when ready"
+        hint="A phone on silent may stay silent"
+        isChecked={isChimeOn}
+        onChange={setIsChimeOn}
+      />
       {sortedOrders.length === 0 ? (
         <NoOrdersYet eventSlug={event.slug} />
       ) : (

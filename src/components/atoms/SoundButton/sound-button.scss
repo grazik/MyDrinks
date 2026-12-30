@@ -1,0 +1,48 @@
+@use '/src/styles/breakpoints';
+
+.sound-button {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+  color: var(--color-text-light);
+  font-size: 1rem;
+  white-space: nowrap;
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  @include breakpoints.from-tablet-landscape {
+    padding-inline: 12px;
+  }
+
+  // Stays in the accessibility tree so the icon-only button keeps its name.
+  &__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+
+    @include breakpoints.from-tablet-landscape {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+}

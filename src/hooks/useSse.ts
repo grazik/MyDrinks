@@ -8,11 +8,21 @@ export type SseHandlers = {
   [E in BarEvent]?: (data: BarEventPayloads[E]) => void;
 };
 
-export const useSse = (path: string, handlers: SseHandlers) => {
+/** A `null` path keeps the connection closed. */
+export const useSse = (
+  path: string | null,
+  handlers: SseHandlers,
+  onDisconnect?: () => void,
+) => {
   const handlersRef = useRef(handlers);
   handlersRef.current = handlers;
 
+  const onDisconnectRef = useRef(onDisconnect);
+  onDisconnectRef.current = onDisconnect;
+
   useEffect(() => {
+    if (!path) return;
+
     const source = new EventSource(path);
 
     Object.values(BarEvent).forEach((name) => {
@@ -22,6 +32,8 @@ export const useSse = (path: string, handlers: SseHandlers) => {
         handler?.(parseSseData(event.data));
       });
     });
+
+    source.addEventListener("error", () => onDisconnectRef.current?.());
 
     return () => source.close();
   }, [path]);

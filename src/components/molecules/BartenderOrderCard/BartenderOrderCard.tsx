@@ -23,6 +23,7 @@ type BartenderOrderCardProps = {
   order: OrderWithDrinkWithIngredientsAndUser;
   onClick?: () => void;
   isSelected?: boolean;
+  isHighlighted?: boolean;
 };
 
 // MUST be unique across rendered cards — a duplicate name aborts the whole
@@ -42,6 +43,7 @@ export const BartenderOrderCard = ({
   order,
   onClick,
   isSelected,
+  isHighlighted,
 }: BartenderOrderCardProps) => {
   if (isHistoryCard(order)) {
     return (
@@ -49,19 +51,33 @@ export const BartenderOrderCard = ({
     );
   }
 
-  return <ActiveCard order={order} onClick={onClick} isSelected={isSelected} />;
+  return (
+    <ActiveCard
+      order={order}
+      onClick={onClick}
+      isSelected={isSelected}
+      isHighlighted={isHighlighted}
+    />
+  );
 };
 
 const ActiveCard = ({
   order,
   onClick,
   isSelected,
+  isHighlighted,
 }: BartenderOrderCardProps) => {
   const kind = getOrderKind(order);
 
   return (
     <div
-      className={`bartender-order-card ${isSelected ? "bartender-order-card--selected" : ""}`}
+      className={[
+        "bartender-order-card",
+        isSelected && "bartender-order-card--selected",
+        isHighlighted && "card-glow",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       onClick={onClick}
       style={viewTransitionStyle(order)}
     >

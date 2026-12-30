@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export const useRecentlyUpdated = (durationMs: number) => {
+// Outlasts the glow's own delay + duration so the card keeps the class until
+// the animation has finished.
+export const HIGHLIGHT_DURATION_MS = 2000;
+
+export const useRecentlyUpdated = (durationMs = HIGHLIGHT_DURATION_MS) => {
   const [ids, setIds] = useState<ReadonlySet<string>>(new Set());
   const timeouts = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 

@@ -1,8 +1,13 @@
 .tabs-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding-block: 16px;
   border-bottom: 1px solid var(--color-light-border);
 
   &__inner {
+    flex: 1;
+    min-width: 0;
     display: flex;
     gap: 8px;
     background-color: var(--color-surface-dark);
