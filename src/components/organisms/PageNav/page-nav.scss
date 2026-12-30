@@ -1,8 +1,14 @@
+@use '/src/styles/breakpoints';
+
 .page-nav {
   margin-block: 36px;
 
   .page-nav__items {
     display: flex;
-    gap: 32px;
+    gap: 20px;
+
+    @include breakpoints.from-tablet {
+      gap: 32px;
+    }
   }
 }

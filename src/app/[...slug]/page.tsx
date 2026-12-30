@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { getMyFavoriteDrinkIds } from "@/dal/favorites";
 import { getDrinkBySlug } from "@/db/getDrink";
 import { ImagesSection } from "@/src/components/organisms/ImagesSection/ImagesSection";
 import { notFound } from "next/navigation";
@@ -10,6 +11,8 @@ import {
   AlcoholFreeKind,
   AlcoholFreeTag,
 } from "@/src/components/molecules/AlcoholFreeTag/AlcoholFreeTag";
+import { FavoriteButton } from "@/src/components/molecules/FavoriteButton/FavoriteButton";
+import { ToastProvider } from "@/src/contexts/ToastContext/ToastProvider";
 import { VirginOrderProvider } from "@/src/contexts/VirginOrderContext/VirginOrderProvider";
 import { getIngredientsByDrinkId } from "@/db/getDrinkIngredients";
 import { isMocktail } from "@/src/utils/drinks/drinks";
@@ -42,7 +45,10 @@ export default async function PDP({ params }: DrinkPageProps) {
     notFound();
   }
 
-  const ingredients = await getIngredientsByDrinkId(drink.id);
+  const [ingredients, favoriteDrinkIds] = await Promise.all([
+    getIngredientsByDrinkId(drink.id),
+    getMyFavoriteDrinkIds(),
+  ]);
 
   return (
     <main className="wrapper">
@@ -51,7 +57,17 @@ export default async function PDP({ params }: DrinkPageProps) {
       </ContentBand>
       <div className="pdp">
         <div className="pdp__title">
-          <h1 className={"main-heading"}>{drink.name}</h1>
+          <div className="pdp__title-row">
+            <h1 className={"main-heading"}>{drink.name}</h1>
+            {favoriteDrinkIds && (
+              <ToastProvider>
+                <FavoriteButton
+                  drink={drink}
+                  isFavorite={favoriteDrinkIds.has(drink.id)}
+                />
+              </ToastProvider>
+            )}
+          </div>
           {isMocktail({ ingredients }) && (
             <AlcoholFreeTag
               kind={AlcoholFreeKind.MOCKTAIL}

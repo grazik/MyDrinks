@@ -16,7 +16,7 @@ export default async function SignUpPage({ searchParams }: SignUpPageProps) {
     <main className="wrapper sign-up-page">
       <h1 className="main-heading">JOIN MY DRINKS</h1>
       <p className="body-text text-center">
-        Create an account to save and organize your favorite cocktails
+        Create an account to save your favorite cocktails
       </p>
       <SignUpForm returnTo={returnTo} />
       <p className="body-text">

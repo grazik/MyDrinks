@@ -10,12 +10,14 @@ import { IngredientFilterOption } from "@/src/utils/ingredients/ingredients";
 
 type DrinksCatalogClientProps = {
   drinks: DrinkWithIngredients[];
+  favoriteDrinkIds: ReadonlySet<string> | null;
   spirits: IngredientFilterOption[];
   additional: IngredientFilterOption[];
 };
 
 export const DrinksCatalogClient = ({
   drinks,
+  favoriteDrinkIds,
   spirits,
   additional,
 }: DrinksCatalogClientProps) => {
@@ -35,7 +37,10 @@ export const DrinksCatalogClient = ({
       {isFilteredOut ? (
         <NoDrinksMatch onClearFilters={clearFilters} />
       ) : (
-        <DrinksGrid drinks={filteredDrinks} />
+        <DrinksGrid
+          drinks={filteredDrinks}
+          favoriteDrinkIds={favoriteDrinkIds}
+        />
       )}
     </>
   );
