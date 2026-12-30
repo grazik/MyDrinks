@@ -3,7 +3,9 @@ import { ReactNode, useMemo, useState } from "react";
 import { type Event } from "@prisma/client";
 import { groupOrdersByTab, OrderTab } from "@/src/utils/orders/orders";
 import { OrderWithDrinkWithIngredientsAndUser } from "@/src/types/order.types";
+import { MenuDrink } from "@/src/types/event.types";
 import { DashboardTabs } from "@/src/components/organisms/DashboardTabs/DashboardTabs";
+import { EventMenu } from "@/src/components/organisms/EventMenu/EventMenu";
 import { RecipePanel } from "@/src/components/organisms/RecipePanel/RecipePanel";
 import { SseHandlers, useSse } from "@/src/hooks/useSse";
 import { BarEvent } from "@/lib/sse/types";
@@ -17,16 +19,19 @@ import { withViewTransition } from "@/src/utils/viewTransition";
 interface DashboardClientProps {
   initialOrders: OrderWithDrinkWithIngredientsAndUser[] | null;
   initialEvent: Event | null;
+  initialMenu: MenuDrink[];
   noEventSection: ReactNode;
 }
 
 export const DashboardClient = ({
   initialOrders,
   initialEvent,
+  initialMenu,
   noEventSection,
 }: DashboardClientProps) => {
   const [orders, setOrders] = useState(initialOrders || []);
   const [activeEvent, setActiveEvent] = useState(initialEvent);
+  const [menu, setMenu] = useState(initialMenu);
   const [activeTab, setActiveTab] = useState<OrderTab>("pending");
   const [isSoundPromptOpen, setIsSoundPromptOpen] = useState(true);
 
@@ -38,6 +43,13 @@ export const DashboardClient = ({
     clearUnseen,
     isHighlighted,
   } = useNewOrders(initialOrders ?? [], sound.ring);
+
+  const updateSoldOut = (drinkId: string, isSoldOut: boolean) =>
+    setMenu((prev) =>
+      prev.map((menuDrink) =>
+        menuDrink.drinkId === drinkId ? { ...menuDrink, isSoldOut } : menuDrink,
+      ),
+    );
 
   const sseHandlers: SseHandlers = {
     [BarEvent.ALL_ORDERS]: (allOrders) => {
@@ -62,8 +74,12 @@ export const DashboardClient = ({
     [BarEvent.BAR_CLOSED]: () => {
       setActiveEvent(null);
       setOrders([]);
+      setMenu([]);
     },
     [BarEvent.BAR_OPENED]: (event) => setActiveEvent(event),
+    [BarEvent.MENU]: (nextMenu) => setMenu(nextMenu),
+    [BarEvent.SOLD_OUT_CHANGED]: ({ drinkId, isSoldOut }) =>
+      updateSoldOut(drinkId, isSoldOut),
   };
 
   const groupedOrders = useMemo(() => groupOrdersByTab(orders), [orders]);
@@ -108,12 +124,19 @@ export const DashboardClient = ({
           }
           isHighlighted={isHighlighted}
           actions={
-            !isSoundPromptOpen && (
-              <SoundButton
-                isOn={sound.isOn}
-                onClick={sound.isOn ? sound.turnOff : turnSoundOn}
+            <>
+              {!isSoundPromptOpen && (
+                <SoundButton
+                  isOn={sound.isOn}
+                  onClick={sound.isOn ? sound.turnOff : turnSoundOn}
+                />
+              )}
+              <EventMenu
+                menu={menu}
+                orders={orders}
+                onSoldOutChange={updateSoldOut}
               />
-            )
+            </>
           }
         />
       </div>

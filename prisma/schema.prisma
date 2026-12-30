@@ -76,11 +76,12 @@ model Event {
 }
 
 model EventDrink {
-  id      String @id @default(uuid())
-  event   Event  @relation(fields: [eventId], references: [id])
-  eventId String
-  drink   Drink  @relation(fields: [drinkId], references: [id])
-  drinkId String
+  id        String  @id @default(uuid())
+  event     Event   @relation(fields: [eventId], references: [id])
+  eventId   String
+  drink     Drink   @relation(fields: [drinkId], references: [id])
+  drinkId   String
+  isSoldOut Boolean @default(false)
 }
 
 enum UserRole {

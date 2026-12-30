@@ -2,9 +2,9 @@ import {
   OrderWithDrinkWithIngredients,
   OrderWithDrinkWithIngredientsAndUser,
 } from "@/src/types/order.types";
-import { ActiveEventWithDrinkIds } from "@/src/types/event.types";
+import { ActiveEventWithDrinkIds, MenuDrink } from "@/src/types/event.types";
 import { Exact } from "@/src/types/generic.types";
-import { OrderEvent } from "@/lib/realtime/channels";
+import { OrderEvent, SoldOutEvent } from "@/lib/realtime/channels";
 import { type Event } from "@prisma/client";
 
 export enum NotifyEvent {
@@ -14,6 +14,7 @@ export enum NotifyEvent {
   // by the event_status_notify DB trigger (prisma/migrations/*_event_triggers).
   BAR_OPENED = "bar_opened",
   BAR_CLOSED = "bar_closed",
+  SOLD_OUT_CHANGED = "sold_out_changed",
   RESYNC = "resync",
 }
 
@@ -32,8 +33,16 @@ type BarNotifyPayload = {
   data: { eventId: string };
 };
 
+type SoldOutNotifyPayload = {
+  notifyType: NotifyEvent.SOLD_OUT_CHANGED;
+  data: SoldOutEvent;
+};
+
 export type NotifyPayload =
-  CreateOrderNotifyPayload | UpdateOrderNotifyPayload | BarNotifyPayload;
+  | CreateOrderNotifyPayload
+  | UpdateOrderNotifyPayload
+  | BarNotifyPayload
+  | SoldOutNotifyPayload;
 
 // Carries the fully-enriched record so subscribers read from the bus; the
 // listener fetches once per NOTIFY rather than each connection re-querying.
@@ -52,6 +61,11 @@ type BarClosedUpdate = {
   event: null;
 };
 
+type SoldOutUpdate = {
+  type: NotifyEvent.SOLD_OUT_CHANGED;
+  change: SoldOutEvent;
+};
+
 type ResyncUpdate = {
   type: NotifyEvent.RESYNC;
 };
@@ -60,6 +74,7 @@ export type BarUpdate =
   | OrderBarUpdate
   | BarOpenedUpdate
   | BarClosedUpdate
+  | SoldOutUpdate
   | ResyncUpdate;
 
 export enum BarEvent {
@@ -69,6 +84,8 @@ export enum BarEvent {
   USER_ORDER_UPDATED = "user_order_updated",
   BAR_CLOSED = "bar_closed",
   BAR_OPENED = "bar_opened",
+  MENU = "menu",
+  SOLD_OUT_CHANGED = "sold_out_changed",
 }
 
 type SatisfiesAllEvents<T extends Record<BarEvent, unknown>> = T;
@@ -80,10 +97,13 @@ export type BarEventPayloads = SatisfiesAllEvents<{
   [BarEvent.USER_ORDER_UPDATED]: OrderWithDrinkWithIngredients;
   [BarEvent.BAR_CLOSED]: null;
   [BarEvent.BAR_OPENED]: Event;
+  [BarEvent.MENU]: MenuDrink[];
+  [BarEvent.SOLD_OUT_CHANGED]: SoldOutEvent;
 }>;
 
 // The BAR_OPENED payload is deliberately the scalar Event row — relations must not ride along.
 export const toEventView = ({
   eventDrink,
   ...event
-}: ActiveEventWithDrinkIds): Event => event satisfies Exact<typeof event, Event>;
+}: ActiveEventWithDrinkIds): Event =>
+  event satisfies Exact<typeof event, Event>;

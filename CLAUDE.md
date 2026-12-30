@@ -115,7 +115,21 @@ cart or basket — users place immediate "Quick Orders" only.
 | PLP – "Events" tab | ✅ Show Quick Order UI only for drinks in the active event |
 | PDP (Single Drink View) | ✅ Always show Quick Order UI (authenticated users only) |
 | PDP – drink not in active event | Show a **disabled gray button** ("Unavailable Tonight") with explanatory micro-copy |
+| PDP or event menu – sold-out drink | Show a **disabled gray button** ("Sold out tonight") with explanatory micro-copy |
 | PDP – unauthenticated user | ❌ Do not show Quick Order UI — only authenticated users may place orders |
+
+### Sold Out Tonight
+
+- `EventDrink.isSoldOut` belongs to one event, so every drink starts on sale at
+  the next one. Staff switch it per drink from "Menu" on the dashboard.
+- A sold-out drink can't be ordered, virgin included. `orderDrink` enforces
+  this; the disabled button is only a courtesy.
+- It stays on the menu in full colour, with its recipe open.
+- Orders already placed are never cancelled automatically. The panel shows how
+  many glasses are "still waiting" (`PENDING` and `MIXING`), and the bartender
+  decides.
+- Guests see the change live. Changing `isSoldOut` in Prisma Studio does not
+  broadcast it.
 
 ### /orders Page
 
@@ -159,8 +173,8 @@ Alerts work only while the app is open; there are no push notifications.
 **Bartender:**
 - Sound starts off on every page load, because browsers block it until a tap.
   Turning it on also keeps the screen awake.
-- Keep the dashboard uncluttered: once the sound card is answered, only one
-  button stays, at the end of the tab row (`actions` on `DashboardTabs`).
+- Keep the dashboard uncluttered: once the sound card is answered, only the
+  sound and "Menu" buttons stay, at the end of the tab row (`actions` on `DashboardTabs`).
 - A rush of orders rings once. New orders glow, and the Pending tab gets a gold
   dot while another tab is open.
 

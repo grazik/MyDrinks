@@ -10,6 +10,7 @@ type DrawerProps = {
   isOpen: boolean;
   onClose: () => void;
   label: string;
+  isNarrow?: boolean;
   children: ReactNode;
 };
 
@@ -18,6 +19,7 @@ export const Drawer = ({
   isOpen,
   onClose,
   label,
+  isNarrow = false,
   children,
 }: DrawerProps) => {
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -78,7 +80,7 @@ export const Drawer = ({
         // between the two off-screen positions.
         key={side}
         ref={drawerRef}
-        className={`drawer drawer--${side}`}
+        className={`drawer drawer--${side} ${isNarrow ? "drawer--narrow" : ""}`}
         data-open={isOpen}
         role="dialog"
         aria-modal="true"

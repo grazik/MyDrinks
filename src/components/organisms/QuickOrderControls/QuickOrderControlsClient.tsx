@@ -8,6 +8,7 @@ import { Toast } from "@/src/components/atoms/Toast/Toast";
 import { ToggleSwitch } from "@/src/components/atoms/ToggleSwitch/ToggleSwitch";
 import { Separator } from "@/src/components/atoms/Separator/Separator";
 import { useToast } from "@/src/hooks/useToast";
+import { useIsSoldOut } from "@/src/hooks/useIsSoldOut";
 import { virginOrderContext } from "@/src/contexts/VirginOrderContext/virginOrderContext";
 import {
   formatIngredientNames,
@@ -16,19 +17,35 @@ import {
 import type { ActionResult } from "@/src/types/generic.types";
 import "./quick-order-controls.scss";
 
+const UNAVAILABLE_COPY = {
+  notOnMenu: {
+    label: "Unavailable Tonight",
+    hint: "This drink isn't on tonight's menu.",
+  },
+  soldOut: {
+    label: "Sold out tonight",
+    hint: "We ran out of this one. The recipe is still here.",
+  },
+};
+
 interface QuickOrderControlsClientProps {
+  drinkId: string;
   isAvailable: boolean;
+  isSoldOut?: boolean;
   isVirginAvailable?: boolean;
   omittedIngredientNames?: string[];
   onOrder?: (quantity: number, isVirgin: boolean) => Promise<ActionResult>;
 }
 
 export const QuickOrderControlsClient = ({
+  drinkId,
   isAvailable,
+  isSoldOut: initialIsSoldOut = false,
   isVirginAvailable = false,
   omittedIngredientNames = [],
   onOrder,
 }: QuickOrderControlsClientProps) => {
+  const isSoldOut = useIsSoldOut(drinkId, initialIsSoldOut);
   const [quantity, setQuantity] = useState(1);
   const { isVirgin, setIsVirgin } = use(virginOrderContext);
   const { toastProps, showToast } = useToast();
@@ -51,22 +68,28 @@ export const QuickOrderControlsClient = ({
     });
   };
 
-  if (!isAvailable) {
+  if (!isAvailable || isSoldOut) {
+    const { label, hint } =
+      UNAVAILABLE_COPY[isAvailable ? "soldOut" : "notOnMenu"];
+
     return (
-      <div className="quick-order-controls quick-order-controls--unavailable">
-        <div className="quick-order-controls__unavailable-wrapper">
-          <button
-            type="button"
-            className="quick-order-controls__unavailable-btn"
-            disabled
-          >
-            Unavailable Tonight
-          </button>
-          <p className="quick-order-controls__micro-copy">
-            This drink isn&apos;t on tonight&apos;s menu.
-          </p>
+      <>
+        {/* Rendered here too: a refused order's toast must survive the live
+            update that marks the drink sold out. */}
+        <Toast {...toastProps} />
+        <div className="quick-order-controls quick-order-controls--unavailable">
+          <div className="quick-order-controls__unavailable-wrapper">
+            <button
+              type="button"
+              className="quick-order-controls__unavailable-btn"
+              disabled
+            >
+              {label}
+            </button>
+            <p className="quick-order-controls__micro-copy">{hint}</p>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 

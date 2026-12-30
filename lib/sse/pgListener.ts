@@ -67,6 +67,12 @@ const createListener = async () => {
           emitBarUpdate(msg.channel, { type: notifyType, event: null });
           break;
 
+        // Emitted straight from the payload: a query here could finish out of
+        // order and leave a quick off-and-on showing the wrong state.
+        case NotifyEvent.SOLD_OUT_CHANGED:
+          emitBarUpdate(msg.channel, { type: notifyType, change: data });
+          break;
+
         default:
           console.error(`[pgListener] notify type not handled, ${notifyType}`);
           notifyType satisfies never;

@@ -1,0 +1,110 @@
+@use '/src/styles/breakpoints';
+
+.event-menu {
+  padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+
+  &__open {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding-right: 12px;
+    border-radius: 8px;
+    color: var(--color-text-light);
+    font-size: 1rem;
+    white-space: nowrap;
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    @include breakpoints.from-tablet-landscape {
+      padding-inline: 12px;
+    }
+  }
+
+  &__count {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: var(--color-surface-base);
+    font-size: .875rem;
+  }
+
+  // Stays in the accessibility tree so the compact button keeps its name.
+  &__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+
+    @include breakpoints.from-tablet-landscape {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &__close {
+    width: 44px;
+    height: 44px;
+    margin-right: -12px;
+    color: var(--color-text-light);
+    font-size: 2rem;
+    line-height: 1;
+    text-align: center;
+    opacity: .7;
+    transition: opacity .3s ease-in-out;
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
+  }
+
+  &__intro {
+    margin-bottom: 12px;
+    color: var(--color-text-muted);
+  }
+
+  &__drink {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-top: 1px solid var(--color-light-border);
+  }
+
+  &__image {
+    flex-shrink: 0;
+    width: 48px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .event-menu__switch {
+    flex: 1;
+    min-width: 0;
+    min-height: 72px;
+    padding: 8px 0;
+    border-radius: 0;
+
+    &,
+    &:hover:not(:disabled) {
+      background-color: transparent;
+    }
+  }
+}

@@ -24,11 +24,13 @@ export const QuickOrderControls = async ({
 
   if (!user || !event) return null;
 
-  const isAvailable = event.eventDrink.some((ed) => ed.drinkId === drinkId);
+  const menuDrink = event.eventDrink.find((ed) => ed.drinkId === drinkId);
 
   return (
     <QuickOrderControlsClient
-      isAvailable={isAvailable}
+      drinkId={drinkId}
+      isAvailable={Boolean(menuDrink)}
+      isSoldOut={menuDrink?.isSoldOut}
       isVirginAvailable={isVirginAvailable({ isVirginAllowed, ingredients })}
       omittedIngredientNames={getAlcoholicIngredientNames({ ingredients })}
       onOrder={async (quantity, isVirgin) => {

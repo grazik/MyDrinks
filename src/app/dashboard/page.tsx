@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getActiveEvent } from "@/db/getEvent";
+import { getActiveEvent, getEventMenu } from "@/db/getEvent";
 import { NoActiveEvent } from "@/src/app/dashboard/NoActiveEvent";
 import { getAllOrdersForEvent } from "@/dal/orders";
 
@@ -15,7 +15,12 @@ export const metadata: Metadata = {
 export default async function DashboardPage() {
   const activeEvent = await getActiveEvent();
 
-  const orders = activeEvent && (await getAllOrdersForEvent(activeEvent.id));
+  const [orders, menu] = activeEvent
+    ? await Promise.all([
+        getAllOrdersForEvent(activeEvent.id),
+        getEventMenu(activeEvent.id),
+      ])
+    : [null, []];
 
   return (
     <main className="dashboard">
@@ -25,6 +30,7 @@ export default async function DashboardPage() {
             <DashboardClient
               initialOrders={orders}
               initialEvent={activeEvent}
+              initialMenu={menu}
               noEventSection={<NoActiveEvent />}
             />
           </ToastProvider>

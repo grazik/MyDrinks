@@ -32,4 +32,8 @@
       transform: translateX(0);
     }
   }
+
+  &--right.drawer--narrow {
+    min-width: 0;
+  }
 }
