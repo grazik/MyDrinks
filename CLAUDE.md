@@ -140,6 +140,30 @@ cart or basket — users place immediate "Quick Orders" only.
 - Rows keep the Virgin / Mocktail tags of active orders.
 - Hidden when the guest has no past orders.
 
+### Order Alerts
+
+Alerts work only while the app is open; there are no push notifications.
+
+**Guests:**
+- A banner under the header, on every page except `/orders` and `/dashboard`,
+  reports orders that became `READY` (Lime Green) or were cancelled by the
+  bartender (Cherry Red). No alert for `MIXING`, or when guests cancel their own
+  order.
+- It stays until the guest dismisses it or the order leaves that status, and
+  opens `/orders`.
+- A virgin order is always named as virgin in the banner.
+- `OrderAlertsProvider` (root layout) owns the guest's only live connection.
+  Subscribe with `useMyOrdersFeed`; never open a second one.
+- "Chime when ready" on `/orders` turns the guest's sounds off.
+
+**Bartender:**
+- Sound starts off on every page load, because browsers block it until a tap.
+  Turning it on also keeps the screen awake.
+- Keep the dashboard uncluttered: once the sound card is answered, only one
+  button stays, at the end of the tab row (`actions` on `DashboardTabs`).
+- A rush of orders rings once. New orders glow, and the Pending tab gets a gold
+  dot while another tab is open.
+
 ### Events Tab
 
 Events are grouped by `Event.status`, never by date:

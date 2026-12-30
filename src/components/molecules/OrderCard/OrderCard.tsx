@@ -18,7 +18,7 @@ type OrderCardProps = {
 };
 
 const cardClassName = (variant: string | null, isRecentlyUpdated?: boolean) =>
-  ["order-card", variant, isRecentlyUpdated && "order-card--just-updated"]
+  ["order-card", variant, isRecentlyUpdated && "card-glow"]
     .filter(Boolean)
     .join(" ");
 
@@ -43,7 +43,9 @@ export const OrderCard = ({ order, isRecentlyUpdated }: OrderCardProps) => {
     );
   }
 
-  return <ActiveOrderCard order={order} isRecentlyUpdated={isRecentlyUpdated} />;
+  return (
+    <ActiveOrderCard order={order} isRecentlyUpdated={isRecentlyUpdated} />
+  );
 };
 
 const CancelledOrderCard = ({ order, isRecentlyUpdated }: OrderCardProps) => {

@@ -23,11 +23,13 @@ const STATUS_SCREEN_COMPONENT: { [key in OrderTab]: () => ReactNode } = {
 type DashboardTabsPanelProps = {
   orders: OrderWithDrinkWithIngredientsAndUser[];
   variant: OrderTab;
+  isHighlighted: (orderId: string) => boolean;
 };
 
 export const DashboardTabsPanel = ({
   orders,
   variant,
+  isHighlighted,
 }: DashboardTabsPanelProps) => {
   if (orders.length === 0) {
     const StatusScreen = STATUS_SCREEN_COMPONENT[variant];
@@ -44,6 +46,7 @@ export const DashboardTabsPanel = ({
             order={order}
             key={order.id}
             isSelected={selectedOrder?.id === order.id}
+            isHighlighted={isHighlighted(order.id)}
             onClick={() => setSelectedOrder(order)}
           />
         ))}

@@ -22,28 +22,6 @@
   &--ready {
     --glow-color: var(--color-lime-green);
   }
-
-  // Delayed until the card has finished moving: a box-shadow spreads outside
-  // the snapshot's border box, so it is clipped while the transition runs.
-  &--just-updated {
-    animation-name: order-card-glow;
-    animation-duration: 1.6s;
-    animation-timing-function: ease-out;
-    animation-delay: var(--view-transition-duration, 250ms);
-    animation-fill-mode: both;
-  }
-}
-
-@keyframes order-card-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-
-  25%,
-  75% {
-    box-shadow: 0 0 16px 2px var(--glow-color);
-  }
 }
 
 ::view-transition-group(.user-order-card) {
@@ -81,11 +59,5 @@
   from {
     opacity: 0;
     transform: scale(0.9);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .order-card--just-updated {
-    animation: none;
   }
 }
