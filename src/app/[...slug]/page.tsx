@@ -59,12 +59,14 @@ export default async function PDP({ params }: DrinkPageProps) {
         <div className="pdp__title">
           <div className="pdp__title-row">
             <h1 className={"main-heading"}>{drink.name}</h1>
-            <ToastProvider>
-              <FavoriteButton
-                drink={drink}
-                favoriteDrinkIds={favoriteDrinkIds}
-              />
-            </ToastProvider>
+            {favoriteDrinkIds && (
+              <ToastProvider>
+                <FavoriteButton
+                  drink={drink}
+                  isFavorite={favoriteDrinkIds.includes(drink.id)}
+                />
+              </ToastProvider>
+            )}
           </div>
           {isMocktail({ ingredients }) && (
             <AlcoholFreeTag

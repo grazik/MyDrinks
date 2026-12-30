@@ -7,7 +7,7 @@ import {
   getUserFavoriteDrinks,
 } from "@/db/getFavorites";
 
-/** `null` when signed out, so callers can offer sign-in instead of saving. */
+/** `null` when signed out, so callers can hide the heart. */
 export const getMyFavoriteDrinkIds = cache(async () => {
   const userDto = await getUserDto();
   return userDto && getUserFavoriteDrinkIds(userDto.sub);

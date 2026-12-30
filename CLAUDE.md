@@ -173,8 +173,8 @@ When no event is active, the app functions as a recipe catalog only:
 - The heart is on the drink cards ("All Drinks", "Favorites") and the PDP. It
   only saves a drink, so it follows no ordering rule and shows whether or not
   the bar is open.
-- A signed-out guest sees the heart too; it leads to sign-in and back. The
-  "Favorites" tab does the same.
+- The heart is hidden from signed-out guests: tapping it, signing in and having
+  to tap again is confusing. The "Favorites" tab stays and leads to sign-in.
 - Saved is a filled gold heart. Never red: Cherry Red means cancelling.
 - The "Favorites" tab lists the guest's own saved drinks, latest first. Removing
   one there takes it off the list at once.

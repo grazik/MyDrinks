@@ -8,6 +8,7 @@ import "./drinks-grid.scss";
 
 type DrinksGridProps = {
   drinks: DrinkWithIngredients[];
+  /** `null` when signed out: the cards then have no heart. */
   favoriteDrinkIds: string[] | null;
 };
 
@@ -19,7 +20,12 @@ export const DrinksGrid = ({ drinks, favoriteDrinkIds }: DrinksGridProps) => (
           drink={drink}
           isMocktail={isMocktail(drink)}
           action={
-            <FavoriteButton drink={drink} favoriteDrinkIds={favoriteDrinkIds} />
+            favoriteDrinkIds && (
+              <FavoriteButton
+                drink={drink}
+                isFavorite={favoriteDrinkIds.includes(drink.id)}
+              />
+            )
           }
           key={drink.id}
         />

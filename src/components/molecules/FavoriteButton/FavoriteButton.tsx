@@ -1,39 +1,21 @@
 "use client";
 
 import { Drink } from "@prisma/client";
-import Link from "next/link";
 import { use, useOptimistic, useTransition } from "react";
 import HeartIcon from "public/icons/heart.svg";
 import { setFavorite } from "@/src/actions/setFavorite";
 import { FAVORITE_ERRORS } from "@/src/constants/favorite";
 import { toastContext } from "@/src/contexts/ToastContext/toastContext";
-import { useSignInHref } from "@/src/hooks/useSignInHref";
 
 import "./favorite-button.scss";
 
 type FavoriteButtonProps = {
   drink: Pick<Drink, "id" | "name">;
-  /** `null` when signed out: the heart then leads to sign-in. */
-  favoriteDrinkIds: string[] | null;
+  isFavorite: boolean;
 };
 
-const SignInToSaveLink = ({ name }: Pick<Drink, "name">) => (
-  <Link
-    href={useSignInHref()}
-    className="favorite-button"
-    aria-label={`Sign in to save ${name} to favorites`}
-  >
-    <HeartIcon />
-  </Link>
-);
-
-const FavoriteToggle = ({
-  drink,
-  isFavorite,
-}: {
-  drink: FavoriteButtonProps["drink"];
-  isFavorite: boolean;
-}) => {
+/** Needs a `ToastProvider` above it to report a failed save. */
+export const FavoriteButton = ({ drink, isFavorite }: FavoriteButtonProps) => {
   const { showToast } = use(toastContext);
   const [isShownAsFavorite, setIsShownAsFavorite] = useOptimistic(isFavorite);
   const [, startTransition] = useTransition();
@@ -70,17 +52,3 @@ const FavoriteToggle = ({
     </button>
   );
 };
-
-/** Needs a `ToastProvider` above it to report a failed save. */
-export const FavoriteButton = ({
-  drink,
-  favoriteDrinkIds,
-}: FavoriteButtonProps) =>
-  favoriteDrinkIds ? (
-    <FavoriteToggle
-      drink={drink}
-      isFavorite={favoriteDrinkIds.includes(drink.id)}
-    />
-  ) : (
-    <SignInToSaveLink name={drink.name} />
-  );
