@@ -22,7 +22,7 @@ export default async function FavoritesPage() {
           {drinks.length > 0 ? (
             <DrinksGrid
               drinks={drinks}
-              favoriteDrinkIds={drinks.map(({ id }) => id)}
+              favoriteDrinkIds={new Set(drinks.map(({ id }) => id))}
             />
           ) : (
             <NoFavoritesYet />

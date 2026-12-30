@@ -6,7 +6,7 @@ export const getUserFavoriteDrinkIds = async (userId: string) => {
     select: { drinkId: true },
   });
 
-  return favorites.map(({ drinkId }) => drinkId);
+  return new Set(favorites.map(({ drinkId }) => drinkId));
 };
 
 export const getUserFavoriteDrinks = async (userId: string) => {

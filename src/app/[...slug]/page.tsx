@@ -63,7 +63,7 @@ export default async function PDP({ params }: DrinkPageProps) {
               <ToastProvider>
                 <FavoriteButton
                   drink={drink}
-                  isFavorite={favoriteDrinkIds.includes(drink.id)}
+                  isFavorite={favoriteDrinkIds.has(drink.id)}
                 />
               </ToastProvider>
             )}

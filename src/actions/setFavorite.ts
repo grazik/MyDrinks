@@ -28,8 +28,8 @@ export const setFavorite = async (
 
   await updateFavorite({ userId: user.sub, drinkId });
 
-  // Every page with a heart goes stale, including ones the browser would
-  // restore from its cache on Back.
+  // Without this the heart snaps back right after saving, and pages visited
+  // earlier keep the old one. "/" with "layout" covers every page.
   revalidatePath("/", "layout");
 
   return { ok: true };

@@ -10,7 +10,7 @@ import { IngredientFilterOption } from "@/src/utils/ingredients/ingredients";
 
 type DrinksCatalogClientProps = {
   drinks: DrinkWithIngredients[];
-  favoriteDrinkIds: string[] | null;
+  favoriteDrinkIds: ReadonlySet<string> | null;
   spirits: IngredientFilterOption[];
   additional: IngredientFilterOption[];
 };
