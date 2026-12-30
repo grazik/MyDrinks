@@ -5,10 +5,16 @@ export const ORDER_ERRORS = {
   unauthorized: "Please sign in to place an order.",
   noActiveEvent: "The bar is closed right now — no event is active.",
   noDrinkInActiveEvent: "This drink isn't on tonight's menu.",
+  soldOut: "Sorry, this drink just sold out.",
   virginNotAvailable: "This drink can't be made virgin.",
   notFound: "We couldn't find that order.",
   forbidden: "You don't have permission to update this order.",
   invalidTransition: "That status change isn't allowed for this order.",
+};
+
+export const MENU_ERRORS = {
+  invalidData: "That didn't work. Please try again.",
+  forbidden: "You don't have permission to change the menu.",
 };
 
 /** Shown to whoever's update lost to someone else's, keyed by the status the order is in now. */

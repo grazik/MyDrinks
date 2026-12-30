@@ -37,6 +37,12 @@
     font-weight: 600;
     cursor: not-allowed;
     text-align: center;
+
+    // The dimmed text colour already reads as disabled; the reset's opacity on
+    // top of it makes the label too faint.
+    &:disabled {
+      opacity: 1;
+    }
   }
 
   &__micro-copy {

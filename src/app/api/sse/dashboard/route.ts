@@ -3,7 +3,7 @@ import { isStaff } from "@/lib/auth/roles";
 import { ORDERS_BARTENDER_CHANNEL } from "@/lib/realtime/channels";
 import { subscribeToBarUpdates } from "@/lib/sse/emitter";
 import { ensurePgListener } from "@/lib/sse/pgListener";
-import { getActiveEventWithDrinkIdsFresh } from "@/db/getEvent";
+import { getActiveEventWithDrinkIdsFresh, getEventMenu } from "@/db/getEvent";
 import { getAllOrdersForEvent } from "@/db/getOrders";
 import { encodeSseEvent, safeEnqueue, startHeartbeat } from "@/src/utils/sse";
 import { BarEvent, BarUpdate, NotifyEvent, toEventView } from "@/lib/sse/types";
@@ -69,12 +69,16 @@ export async function GET() {
           return;
         }
 
-        const allOrders = await getAllOrdersForEvent(event.id);
+        const [allOrders, menu] = await Promise.all([
+          getAllOrdersForEvent(event.id),
+          getEventMenu(event.id),
+        ]);
 
         console.log(
           `[SSE Dashboard] ${new Date().toISOString()} Active event present | id: ${user.sub}.`,
         );
         enqueue(encodeSseEvent(BarEvent.BAR_OPENED, toEventView(event)));
+        enqueue(encodeSseEvent(BarEvent.MENU, menu));
         enqueue(encodeSseEvent(BarEvent.ALL_ORDERS, allOrders));
       };
 
@@ -103,6 +107,12 @@ export async function GET() {
             );
             activeEvent = null;
             enqueue(encodeSseEvent(BarEvent.BAR_CLOSED, null));
+            return;
+          }
+
+          if (update.type === NotifyEvent.SOLD_OUT_CHANGED) {
+            if (update.change.eventId !== activeEvent?.id) return;
+            enqueue(encodeSseEvent(BarEvent.SOLD_OUT_CHANGED, update.change));
             return;
           }
 

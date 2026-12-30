@@ -42,12 +42,21 @@ export const orderDrink = async (
 
   const { quantity, drinkId, isVirgin } = parsedData.data;
 
-  if (
-    !activeEvent.eventDrink.find((eventDrink) => eventDrink.drinkId === drinkId)
-  ) {
+  const eventDrink = activeEvent.eventDrink.find(
+    (menuDrink) => menuDrink.drinkId === drinkId,
+  );
+
+  if (!eventDrink) {
     return {
       ok: false,
       message: ORDER_ERRORS.noDrinkInActiveEvent,
+    };
+  }
+
+  if (eventDrink.isSoldOut) {
+    return {
+      ok: false,
+      message: ORDER_ERRORS.soldOut,
     };
   }
 

@@ -17,3 +17,9 @@ export type Channel = (typeof ALL_CHANNELS)[number];
 export type OrderEvent = {
   orderId: string;
 };
+
+export type SoldOutEvent = {
+  eventId: string;
+  drinkId: string;
+  isSoldOut: boolean;
+};

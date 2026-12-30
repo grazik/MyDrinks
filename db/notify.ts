@@ -1,6 +1,6 @@
 import { prisma } from "@/db/db";
 import { Prisma } from "@prisma/client";
-import { Channel, OrderEvent } from "@/lib/realtime/channels";
+import { Channel, OrderEvent, SoldOutEvent } from "@/lib/realtime/channels";
 import { NotifyEvent } from "@/lib/sse/types";
 
 export const notify = <T>({
@@ -11,7 +11,7 @@ export const notify = <T>({
 }: {
   operation: (tx: Prisma.TransactionClient) => Promise<T>;
   channels: readonly Channel[];
-  getPayload: (result: T) => OrderEvent;
+  getPayload: (result: T) => OrderEvent | SoldOutEvent;
   type: NotifyEvent;
 }): Promise<T> =>
   prisma.$transaction(async (tx) => {

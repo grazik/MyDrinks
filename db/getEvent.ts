@@ -21,6 +21,7 @@ const findActiveEventWithDrinkIds = () =>
       eventDrink: {
         select: {
           drinkId: true,
+          isSoldOut: true,
         },
       },
     },
@@ -31,6 +32,17 @@ export const getActiveEventWithDrinkIds = cache(findActiveEventWithDrinkIds);
 // The pg listener is long-lived and runs outside a request scope; wrapping this
 // in cache() would pin the first result and serve a stale event thereafter.
 export const getActiveEventWithDrinkIdsFresh = findActiveEventWithDrinkIds;
+
+export const getEventMenu = (eventId: string) =>
+  prisma.eventDrink.findMany({
+    where: { eventId },
+    select: {
+      drinkId: true,
+      isSoldOut: true,
+      drink: { select: { name: true, image: true } },
+    },
+    orderBy: { drink: { name: "asc" } },
+  });
 
 export const getActiveEvent = cache(async () => {
   const event = await prisma.event.findFirst({

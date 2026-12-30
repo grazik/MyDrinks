@@ -25,6 +25,18 @@ const mockVirginFlags = (isVirginAllowed: boolean, alcoholFlags: boolean[]) =>
     })),
   });
 
+const mockActiveEvent = (isSoldOut: boolean) =>
+  vi.mocked(getActiveEventWithDrinkIds).mockResolvedValue({
+    id: "tonight",
+    title: "Tonight",
+    description: "",
+    eventDate: new Date(0),
+    image: "",
+    slug: "tonight",
+    status: "ACTIVE",
+    eventDrink: [{ drinkId: DRINK_ID, isSoldOut }],
+  });
+
 const expectRejected = async (
   data: Parameters<typeof orderDrink>[0],
   message: string,
@@ -40,16 +52,7 @@ beforeEach(() => {
     email: "guest@example.com",
     role: "CUSTOMER",
   });
-  vi.mocked(getActiveEventWithDrinkIds).mockResolvedValue({
-    id: "tonight",
-    title: "Tonight",
-    description: "",
-    eventDate: new Date(0),
-    image: "",
-    slug: "tonight",
-    status: "ACTIVE",
-    eventDrink: [{ drinkId: DRINK_ID }],
-  });
+  mockActiveEvent(false);
 });
 
 describe("orderDrink", () => {
@@ -80,6 +83,16 @@ describe("orderDrink", () => {
       ORDER_ERRORS.noDrinkInActiveEvent,
     );
   });
+
+  it.each([order, virginOrder])(
+    "rejects a sold-out drink (virgin: $isVirgin)",
+    async (data) => {
+      mockActiveEvent(true);
+      mockVirginFlags(true, [true, false]);
+
+      await expectRejected(data, ORDER_ERRORS.soldOut);
+    },
+  );
 
   it.each([0, 6])("rejects a quantity of %i", async (quantity) => {
     await expectRejected({ ...order, quantity }, ORDER_ERRORS.invalidData);

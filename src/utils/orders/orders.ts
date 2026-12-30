@@ -15,6 +15,23 @@ export const groupOrdersByTab = <T extends Order>(orders: T[]) => {
   return { ...Object.groupBy(orders, (order) => STATUS_TO_TAB[order.status]) };
 };
 
+/** Drinks still to be made (glasses, not orders), keyed by drink id. */
+export const countWaitingByDrink = (
+  orders: Pick<Order, "drinkId" | "quantity" | "status">[],
+): Partial<Record<string, number>> => {
+  const counts: Partial<Record<string, number>> = {};
+
+  for (const { drinkId, quantity, status } of orders) {
+    if (status !== OrderStatus.PENDING && status !== OrderStatus.MIXING) {
+      continue;
+    }
+
+    counts[drinkId] = (counts[drinkId] ?? 0) + quantity;
+  }
+
+  return counts;
+};
+
 export enum OrderKind {
   REGULAR = "regular",
   VIRGIN = "virgin",

@@ -145,6 +145,9 @@ export const OrderAlertsProvider = ({
         updateFeedOrders([...otherOrders, order]);
         publish(BarEvent.USER_ORDER_UPDATED, order);
       },
+      [BarEvent.MENU]: (menu) => publish(BarEvent.MENU, menu),
+      [BarEvent.SOLD_OUT_CHANGED]: (change) =>
+        publish(BarEvent.SOLD_OUT_CHANGED, change),
     },
     () => {
       feedRef.current = { ...feedRef.current, isConnected: false };

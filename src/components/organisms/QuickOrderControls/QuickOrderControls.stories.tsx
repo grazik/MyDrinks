@@ -8,6 +8,7 @@ const meta: Meta<typeof QuickOrderControlsClient> = {
   component: QuickOrderControlsClient,
   tags: ["autodocs"],
   args: {
+    drinkId: "drink",
     onOrder: fn(),
   },
   decorators: [
@@ -54,5 +55,12 @@ export const VirginAvailable: Story = {
 export const Unavailable: Story = {
   args: {
     isAvailable: false,
+  },
+};
+
+export const SoldOut: Story = {
+  args: {
+    isAvailable: true,
+    isSoldOut: true,
   },
 };
